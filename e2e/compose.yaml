@@ -1,0 +1,113 @@
+# End-to-end stack: PostgreSQL, the released server and renderer, Mailpit, this dashboard and
+# Playwright. Run it with `npm run e2e` (scripts/e2e.sh), see README.md.
+#
+# The server and renderer releases are pinned in e2e/server/Dockerfile and e2e/renderer/Dockerfile;
+# LIBREOUTBOX_SERVER_IMAGE and LIBREOUTBOX_RENDERER_IMAGE replace them with other images (for example
+# a local build of the server).
+#
+# The dashboard and Playwright share the server's network namespace, so the browser reaches the
+# dashboard at http://localhost:3000 and the API at http://localhost:8080: same host, so the session
+# and XSRF cookies work exactly as in a same-site deployment. Nothing is published on the host.
+name: libreoutbox-web-e2e
+
+services:
+  postgres:
+    image: postgres:18.7-alpine3.23@sha256:339a86bf416979bb4d3d2e30a1f9e096e7302564faff4151b804cf53463059d5
+    environment:
+      POSTGRES_DB: libreoutbox
+      POSTGRES_USER: libreoutbox
+      # Test-only database password; the stack is never reachable from outside Docker.
+      POSTGRES_PASSWORD: libreoutbox
+    mem_limit: 300m
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U libreoutbox"]
+      interval: 2s
+      retries: 30
+
+  renderer:
+    image: ${LIBREOUTBOX_RENDERER_IMAGE:-libreoutbox-renderer:e2e}
+    build: ./renderer
+    pull_policy: build
+    environment:
+      LIBREOUTBOX_RENDERER_MAX_CONCURRENCY: "2"
+      LIBREOUTBOX_RENDERER_WARM_PROCESSES: "1"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 400m
+
+  mailpit:
+    image: axllent/mailpit:v1.34.1@sha256:1c0beb8db617aa61841cfcbb166529a6c246f606059038e3b0bf08d609fbfb3d
+    mem_limit: 100m
+
+  server:
+    image: ${LIBREOUTBOX_SERVER_IMAGE:-libreoutbox:e2e}
+    build: ./server
+    pull_policy: build
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://${POSTGRES_HOST:-postgres}:5432/libreoutbox
+      SPRING_DATASOURCE_USERNAME: libreoutbox
+      SPRING_DATASOURCE_PASSWORD: libreoutbox
+      # Test-only key-encryption key (id:base64 of 32 bytes).
+      LIBREOUTBOX_ENCRYPTION_KEYS: e2e:ZTJlLW9ubHktbGlicmVvdXRib3gtZW5jcnlwdGlvbiE=
+      LIBREOUTBOX_PUBLIC_URL: http://localhost:8080
+      # The dashboard: invitation links and the OAuth consent page (<dashboard>/oauth/consent).
+      LIBREOUTBOX_DASHBOARD_URL: http://localhost:3000
+      LIBREOUTBOX_SECURITY_ALLOWED_ORIGINS: http://localhost:3000
+      # Plain HTTP on localhost: session cookies without the Secure flag.
+      LIBREOUTBOX_IDENTITY_SECURE_COOKIES: "false"
+      # Lets the SMTP provider reach mailpit on this Compose network.
+      LIBREOUTBOX_NETWORK_ALLOW_PRIVATE_NETWORKS: "true"
+      LIBREOUTBOX_RENDERER_URL: http://renderer:8090
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 1200m
+    depends_on:
+      postgres:
+        condition: service_healthy
+      renderer:
+        condition: service_started
+      mailpit:
+        condition: service_started
+
+  # The server image has no shell or HTTP client; this waits until its readiness endpoint answers.
+  server-ready:
+    image: curlimages/curl:8.23.0@sha256:3fb7e13e5d179a845c97d78204f3f1064d1907037f26a3ebf91710571151fd93
+    network_mode: service:server
+    profiles: ["test"]
+    command:
+      - sh
+      - -c
+      - for i in $$(seq 1 120); do curl -sf http://127.0.0.1:8080/internal/health/readiness >/dev/null && exit 0; sleep 1; done; exit 1
+
+  dashboard:
+    image: ${LIBREOUTBOX_WEB_IMAGE:-libreoutbox-web:e2e}
+    network_mode: service:server
+    environment:
+      LIBREOUTBOX_API_URL: http://localhost:8080
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 300m
+    depends_on:
+      server:
+        condition: service_started
+
+  playwright:
+    image: mcr.microsoft.com/playwright:v1.65.1-noble@sha256:1507cbfc550a63a6b7396791ca4f00df17beb56342d2447b3f106c306f525579
+    network_mode: service:server
+    working_dir: /app
+    volumes:
+      - ..:/app
+    environment:
+      E2E_BASE_URL: http://localhost:3000
+      E2E_API_URL: http://localhost:8080
+      E2E_MAILPIT_URL: http://mailpit:8025
+      E2E_SETUP_CODE: ${E2E_SETUP_CODE:-}
+      CI: "1"
+    mem_limit: 1500m
+    profiles: ["test"]
+    command: ["npx", "playwright", "test", "--config", "e2e/playwright.config.ts"]
