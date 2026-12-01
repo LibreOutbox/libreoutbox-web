@@ -1,0 +1,61 @@
+# Dependency updates with a 7-day cooldown: compromised releases are usually detected and yanked
+# within days, so waiting avoids installing them. Groups take only minor and patch updates; each major
+# update gets its own pull request, so one that is not supported yet does not block the others.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      react-next:
+        patterns: ["next", "react", "react-dom", "eslint-config-next", "@next/*"]
+        update-types: ["minor", "patch"]
+      tooling:
+        dependency-type: development
+        update-types: ["minor", "patch"]
+    commit-message:
+      prefix: "build"
+      include: scope
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: "build"
+  # The supporting services of the end-to-end stack.
+  - package-ecosystem: docker-compose
+    directory: /e2e
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: "build"
+  # The server and renderer releases the end-to-end suite runs against. Our own images are exempt from
+  # the cooldown, so each new release is tested here the next day.
+  - package-ecosystem: docker
+    directories: ["/e2e/server", "/e2e/renderer"]
+    schedule:
+      interval: daily
+    cooldown:
+      default-days: 7
+      exclude: ["*libreoutbox", "*libreoutbox-renderer"]
+    commit-message:
+      prefix: "build"
+      include: scope
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      actions:
+        patterns: ["*"]
+    commit-message:
+      prefix: "ci"
