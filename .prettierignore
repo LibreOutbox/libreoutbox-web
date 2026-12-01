@@ -1,0 +1,14 @@
+.next
+out
+build
+coverage
+node_modules
+package-lock.json
+next-env.d.ts
+playwright-report
+test-results
+src/lib/api/generated
+openapi/libreoutbox-api.json
+CHANGELOG.md
+.release-please-manifest.json
+LICENSE
