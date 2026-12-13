@@ -228,7 +228,7 @@ describe("audience archiving", () => {
     await vi.waitFor(() => {
       expect(flags.at(-1)).toBe("true");
     });
-    expect(screen.getByText("pro · Archived")).toBeInTheDocument();
+    expect(await screen.findByText("pro · Archived")).toBeInTheDocument();
   });
 
   it("given an audience, when archiving it, then archived is patched", async () => {

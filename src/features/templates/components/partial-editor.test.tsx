@@ -303,6 +303,6 @@ describe("PartialEditor", () => {
         "{{> @partial-block}}",
       );
     });
-    expect(screen.getByText(/unsaved changes/)).toBeInTheDocument();
+    expect(await screen.findByText(/unsaved changes/)).toBeInTheDocument();
   });
 });
