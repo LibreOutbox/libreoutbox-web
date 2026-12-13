@@ -83,7 +83,8 @@ const eslintConfig = defineConfig([
       "no-console": ["error", { allow: ["warn", "error"] }],
       "react/no-danger": "error",
       "import/no-restricted-paths": ["error", { zones: boundaryZones() }],
-      "import/no-cycle": ["error", { maxDepth: 4 }],
+      // Import cycles are checked by scripts/check-import-cycles.mjs (npm run lint), which is much
+      // faster than import/no-cycle.
       "no-restricted-imports": [
         "error",
         {
