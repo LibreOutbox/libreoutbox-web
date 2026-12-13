@@ -1,12 +1,15 @@
 # Dependency updates with a 7-day cooldown: compromised releases are usually detected and yanked
 # within days, so waiting avoids installing them. Groups take only minor and patch updates; each major
 # update gets its own pull request, so one that is not supported yet does not block the others.
+# Minor and patch updates merge on their own once CI passes (see workflows/dependabot-auto-merge.yml).
+# Commit prefixes decide releases: build(deps) updates what ships and opens a release pull request;
+# chore(deps) and ci(deps) update tooling, tests and workflows and do not.
 version: 2
 updates:
   - package-ecosystem: npm
     directory: /
     schedule:
-      interval: weekly
+      interval: daily
     cooldown:
       default-days: 7
     groups:
@@ -18,22 +21,24 @@ updates:
         update-types: ["minor", "patch"]
     commit-message:
       prefix: "build"
+      prefix-development: "chore"
       include: scope
   - package-ecosystem: docker
     directory: /
     schedule:
-      interval: weekly
+      interval: daily
     cooldown:
       default-days: 7
     commit-message:
       prefix: "build"
+      include: scope
   # The supporting services of the end-to-end stack. PostgreSQL stays on the major version the server
   # is tested with. The Playwright image follows @playwright/test and is updated together with it: its
   # registry has no publication dates, so the cooldown cannot apply to it.
   - package-ecosystem: docker-compose
     directory: /e2e
     schedule:
-      interval: weekly
+      interval: daily
     cooldown:
       default-days: 7
     ignore:
@@ -41,7 +46,8 @@ updates:
         update-types: ["version-update:semver-major"]
       - dependency-name: "playwright"
     commit-message:
-      prefix: "build"
+      prefix: "chore"
+      include: scope
   # The server and renderer releases the end-to-end suite runs against. Our own images are exempt from
   # the cooldown, so each new release is tested here the next day.
   - package-ecosystem: docker
@@ -52,7 +58,7 @@ updates:
       default-days: 7
       exclude: ["*libreoutbox", "*libreoutbox-renderer"]
     commit-message:
-      prefix: "build"
+      prefix: "chore"
       include: scope
   - package-ecosystem: github-actions
     directory: /
@@ -65,3 +71,4 @@ updates:
         patterns: ["*"]
     commit-message:
       prefix: "ci"
+      include: scope
