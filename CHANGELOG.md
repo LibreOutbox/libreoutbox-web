@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.0.1](https://github.com/LibreOutbox/libreoutbox-web/compare/v1.0.0...v1.0.1) (2026-12-13)
+
+
+### Dependencies and build
+
+* **deps:** bump @codemirror/view from 6.43.15 to 6.44.2 ([#14](https://github.com/LibreOutbox/libreoutbox-web/issues/14)) ([0a6109f](https://github.com/LibreOutbox/libreoutbox-web/commit/0a6109fe4f809f15a1d00124ca91780b3a283249))
+* **deps:** bump @dagrejs/dagre from 3.1.3 to 3.1.4 ([#9](https://github.com/LibreOutbox/libreoutbox-web/issues/9)) ([88eafad](https://github.com/LibreOutbox/libreoutbox-web/commit/88eafad7144dc3567fd65e68cc9aae2c58b14fb4))
+* **deps:** bump @hookform/resolvers from 7.0.8 to 7.0.12 ([#12](https://github.com/LibreOutbox/libreoutbox-web/issues/12)) ([4dc8c58](https://github.com/LibreOutbox/libreoutbox-web/commit/4dc8c58fcf165c26de1d9923832b1bc3d9b12e94))
+* **deps:** bump @xyflow/react from 13.0.2 to 13.0.3 ([#13](https://github.com/LibreOutbox/libreoutbox-web/issues/13)) ([2c729a7](https://github.com/LibreOutbox/libreoutbox-web/commit/2c729a79b7f460f7fb9ad998f06d970cc8db41a3))
+* **deps:** bump react-hook-form from 7.92.0 to 7.93.0 ([#18](https://github.com/LibreOutbox/libreoutbox-web/issues/18)) ([730bfc4](https://github.com/LibreOutbox/libreoutbox-web/commit/730bfc40fd85229b79d51b3ac333382b49776fed))
+* **deps:** bump recharts from 3.11.0 to 3.11.3 ([#19](https://github.com/LibreOutbox/libreoutbox-web/issues/19)) ([d14892e](https://github.com/LibreOutbox/libreoutbox-web/commit/d14892ec830ed8a12f0f67fa814414328159756b))
+* **deps:** bump tailwind-merge from 3.7.1 to 3.7.3 ([#10](https://github.com/LibreOutbox/libreoutbox-web/issues/10)) ([b8103ec](https://github.com/LibreOutbox/libreoutbox-web/commit/b8103ec881cddcab1b713a88f806e43a4fd9be4f))
+
 ## 1.0.0 (2026-12-13)
 
 
