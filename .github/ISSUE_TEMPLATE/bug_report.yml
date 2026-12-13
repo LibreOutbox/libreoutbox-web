@@ -11,7 +11,7 @@ body:
     attributes:
       label: Version
       description: Dashboard version or image tag, and the LibreOutbox server version.
-      placeholder: ghcr.io/libreoutbox/libreoutbox-web:1.0.0, server 1.0.0
+      placeholder: ghcr.io/libreoutbox/libreoutbox-web:x.x.x, server x.x.x
     validations:
       required: true
   - type: dropdown

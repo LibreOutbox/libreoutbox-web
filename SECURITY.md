@@ -39,10 +39,10 @@ accessing data that is not yours, degrading service for others or social enginee
   before deploying (the certificate identity is case-sensitive):
 
   ```sh
-  cosign verify ghcr.io/libreoutbox/libreoutbox-web:1.0.0 \
+  cosign verify ghcr.io/libreoutbox/libreoutbox-web:x.x.x \
     --certificate-identity https://github.com/LibreOutbox/libreoutbox-web/.github/workflows/release.yml@refs/heads/main \
     --certificate-oidc-issuer https://token.actions.githubusercontent.com
-  gh attestation verify oci://ghcr.io/libreoutbox/libreoutbox-web:1.0.0 --owner LibreOutbox
+  gh attestation verify oci://ghcr.io/libreoutbox/libreoutbox-web:x.x.x --owner LibreOutbox
   ```
 
   Each GitHub release also has the SBOM attached as a CycloneDX file.
