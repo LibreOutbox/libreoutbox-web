@@ -18,6 +18,8 @@ if [ -z "${LIBREOUTBOX_WEB_IMAGE:-}" ]; then
 fi
 
 cleanup() {
+  $COMPOSE --profile test ps -a
+
   if [ "${E2E_KEEP:-0}" != "1" ]; then
     $COMPOSE --profile test down -v --remove-orphans
   fi
@@ -25,7 +27,7 @@ cleanup() {
 trap cleanup EXIT
 
 $COMPOSE up -d --build --wait postgres renderer mailpit server dashboard
-$COMPOSE --profile test run --rm server-ready
+$COMPOSE --profile test run --rm --no-deps server-ready
 
 E2E_SETUP_CODE=$($COMPOSE logs server | grep -Eo '[0-9A-HJKMNP-TV-Z]{4}-[0-9A-HJKMNP-TV-Z]{4}-[0-9A-HJKMNP-TV-Z]{4}' | tail -1 || true)
 export E2E_SETUP_CODE
@@ -35,4 +37,4 @@ if [ -z "$E2E_SETUP_CODE" ]; then
   exit 1
 fi
 
-$COMPOSE --profile test run --rm playwright
+$COMPOSE --profile test run --rm --no-deps playwright
