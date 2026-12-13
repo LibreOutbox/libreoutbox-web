@@ -265,3 +265,5 @@ with large workspaces. Consider performance in every design.
   advisory (a CVE or GHSA ID) is fine. Report suspected vulnerabilities privately, as the security
   policy describes.
 - The project follows SemVer from `1.0.0`; release-please derives versions from the commits.
+  `feat`, `fix` and `build` commits open a release pull request, so use `build` only for changes to
+  what ships (runtime dependencies, the Docker image, the production build) and `chore` for tooling.
