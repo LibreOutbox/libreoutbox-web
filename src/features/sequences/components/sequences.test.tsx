@@ -462,10 +462,10 @@ describe("SequenceBuilder", () => {
     stubPhoneViewport();
     const saved = mockBuilder(sequenceWith({ ...contractExample(), start: null, steps: {} }));
     const { user } = renderWithProviders(<SequenceBuilderPage id="wf1" />);
-    await screen.findByRole("region", { name: "Sequence steps" });
+    const addStep = await screen.findByRole("button", { name: "Add step" });
 
     // WHEN
-    await user.click(screen.getByRole("button", { name: "Add step" }));
+    await user.click(addStep);
     await user.click(await screen.findByRole("menuitem", { name: "Exit" }));
     const sheet = await screen.findByRole("dialog", { name: "Edit step exit" });
     await user.click(within(sheet).getByRole("button", { name: "Done" }));
@@ -484,6 +484,7 @@ describe("SequenceBuilder", () => {
     const saved = mockBuilder(sequenceWith(contractExample()));
     const { user } = renderWithProviders(<SequenceBuilderPage id="wf1" />);
     const list = await screen.findByRole("region", { name: "Sequence steps" });
+    await within(list).findByRole("button", { name: "Add step" });
 
     // WHEN
     await user.click(within(list).getByRole("button", { name: /Trigger/ }));
