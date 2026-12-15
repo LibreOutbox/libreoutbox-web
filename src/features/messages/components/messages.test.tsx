@@ -12,6 +12,7 @@ import { routerMock, setTestLocation } from "@/testing/next-navigation-mock";
 import { server } from "@/testing/msw/server";
 import { renderWithProviders } from "@/testing/render";
 
+import type { MessageDetail as MessageDetailData } from "../api/messages";
 import { MessageDetail } from "./message-detail";
 import { MessagesPage } from "./messages-page";
 
@@ -250,6 +251,10 @@ describe("MessagesPage", () => {
 });
 
 describe("MessageDetail", () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
   beforeEach(() => {
     server.use(
       http.get(apiUrl("/api/v1/messages/m1/preview"), () =>
@@ -305,6 +310,82 @@ describe("MessageDetail", () => {
       "/campaigns/cmp1",
     );
     expect(await screen.findByTitle("Preview of Welcome!")).toBeInTheDocument();
+  });
+
+  it("given a queued message on screen, when it is sent and opened, then the page updates without a reload", async () => {
+    // GIVEN
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    let current: MessageDetailData = {
+      ...MESSAGE,
+      status: "QUEUED",
+      sentAt: null,
+      events: [],
+    };
+    let requests = 0;
+    server.use(
+      http.get(apiUrl("/api/v1/messages/m1"), () => {
+        requests += 1;
+        return HttpResponse.json(current);
+      }),
+    );
+    renderWithProviders(<MessageDetail id="m1" />);
+    expect(await screen.findByText("No lifecycle events yet.")).toBeVisible();
+
+    // WHEN
+    current = {
+      ...MESSAGE,
+      status: "SENT",
+      sentAt: new Date().toISOString(),
+      events: [
+        {
+          type: "OPENED",
+          automated: false,
+          source: "PROVIDER",
+          occurredAt: new Date().toISOString(),
+        },
+      ],
+    };
+    await vi.advanceTimersByTimeAsync(3500);
+
+    // THEN
+    expect(await screen.findByText(/^Opened/)).toBeVisible();
+    expect(screen.queryByText("No lifecycle events yet.")).toBeNull();
+    expect(requests).toBeGreaterThan(1);
+  });
+
+  it("given a sent message, when returning to the tab, then new provider events appear", async () => {
+    // GIVEN
+    let events = MESSAGE.events;
+    server.use(
+      http.get(apiUrl("/api/v1/messages/m1"), () =>
+        HttpResponse.json({
+          ...MESSAGE,
+          openTracking: "PROVIDER",
+          clickTracking: "PROVIDER",
+          events,
+        }),
+      ),
+    );
+    renderWithProviders(<MessageDetail id="m1" />);
+    expect(await screen.findByText("No lifecycle events yet.")).toBeVisible();
+
+    // WHEN
+    events = [
+      { type: "OPENED", automated: true, source: "PROVIDER", occurredAt: "2026-11-27T10:01:00Z" },
+      {
+        type: "CLICKED",
+        automated: false,
+        source: "PROVIDER",
+        occurredAt: "2026-11-27T10:05:00Z",
+        url: "https://example.com/news",
+      },
+    ];
+    window.dispatchEvent(new Event("focus"));
+
+    // THEN
+    expect(await screen.findByText("https://example.com/news")).toBeVisible();
+    expect(screen.getByText("Privacy proxy")).toBeVisible();
+    expect(screen.getByText(/loaded the tracking image before the email was read/)).toBeVisible();
   });
 
   it("given an unknown message, when viewing it, then the error is shown", async () => {
