@@ -7,6 +7,8 @@ import { buildProvider, buildMe, buildProviderTypes } from "@/testing/fixtures";
 import { server } from "@/testing/msw/server";
 import { renderWithProviders } from "@/testing/render";
 
+import type { ProviderType } from "../api/providers";
+
 import { ProvidersPage } from "./providers-page";
 
 function mockList(items: unknown[]) {
@@ -76,6 +78,120 @@ describe("ProvidersPage", () => {
     expect(screen.getByRole("button", { name: "Continue" })).toBeDisabled();
   });
 
+  it("given Amazon SES, when adding a provider, then region needs an explicit choice and SNS setup follows creation", async () => {
+    // GIVEN
+    mockList([]);
+    const [base] = buildProviderTypes();
+    if (!base) {
+      throw new Error("Missing provider fixture");
+    }
+    const ses: ProviderType = {
+      ...base,
+      type: "AWS_SES",
+      displayName: "Amazon SES",
+      defaultTrackingSource: "PROVIDER",
+      settings: [
+        {
+          name: "region",
+          label: "AWS region",
+          required: true,
+          type: "ENUM",
+          allowedValues: ["eu-central-1"],
+          secret: false,
+          maxLength: 1024,
+        },
+        {
+          name: "accessKeyId",
+          label: "Access key ID",
+          required: true,
+          type: "STRING",
+          allowedValues: [],
+          secret: true,
+          maxLength: 128,
+        },
+        {
+          name: "secretAccessKey",
+          label: "Secret access key",
+          required: true,
+          type: "STRING",
+          allowedValues: [],
+          secret: true,
+          maxLength: 128,
+        },
+        {
+          name: "configurationSet",
+          label: "Configuration set",
+          required: true,
+          type: "STRING",
+          allowedValues: [],
+          secret: false,
+          maxLength: 64,
+        },
+        {
+          name: "topicArn",
+          label: "SNS topic ARN",
+          required: true,
+          type: "STRING",
+          allowedValues: [],
+          secret: false,
+          maxLength: 320,
+        },
+      ],
+    };
+    let body: unknown;
+    server.use(
+      http.get(apiUrl("/api/v1/providers/types"), () => HttpResponse.json([ses])),
+      http.post(apiUrl("/api/v1/providers"), async ({ request }) => {
+        body = await request.json();
+        return HttpResponse.json(
+          buildProvider({
+            type: ses.type,
+            trackingSource: "PROVIDER",
+            feedback: {
+              supported: true,
+              configured: true,
+              url: "https://api.example.com/api/v1/provider-feedback/tok",
+            },
+          }),
+          { status: 201 },
+        );
+      }),
+    );
+    const { user } = renderWithProviders(<ProvidersPage />);
+
+    // WHEN
+    const [create] = await screen.findAllByRole("button", { name: "New provider" });
+    if (!create) {
+      throw new Error("Missing new provider button");
+    }
+    await user.click(create);
+    await user.click(await screen.findByRole("radio", { name: /Amazon SES/ }));
+    await user.click(screen.getByRole("button", { name: "Continue" }));
+    const regionBeforeChoice = screen.getByLabelText<HTMLSelectElement>("AWS region").value;
+    await user.selectOptions(screen.getByLabelText("AWS region"), "eu-central-1");
+    await user.type(screen.getByLabelText("Name"), "SES");
+    await user.type(screen.getByLabelText("From email"), "hello@example.org");
+    await user.type(screen.getByLabelText("Access key ID"), "example");
+    await user.type(screen.getByLabelText("Secret access key"), "sample");
+    await user.type(screen.getByLabelText("Configuration set"), "outbox");
+    await user.type(
+      screen.getByLabelText("SNS topic ARN"),
+      "arn:aws:sns:eu-central-1:123456789012:outbox",
+    );
+    await user.click(screen.getByRole("button", { name: "Create provider" }));
+
+    // THEN
+    expect(regionBeforeChoice).toBe("");
+    expect(await screen.findByText("Connect Amazon SNS")).toBeVisible();
+    expect(screen.getByText(/Keep it private/)).toBeVisible();
+    expect(screen.queryByText(/Anyone with it can post/)).not.toBeInTheDocument();
+    expect(body).toMatchObject({
+      type: "AWS_SES",
+      trackingSource: "PROVIDER",
+      settings: { region: "eu-central-1", configurationSet: "outbox" },
+    });
+  });
+
   it("given a Brevo provider tracked by Brevo is created, when the server returns the webhook URL, then it is shown once with setup steps and the docs link", async () => {
     // GIVEN
     resetClientRuntimeEnvForTests();
@@ -115,6 +231,7 @@ describe("ProvidersPage", () => {
     // THEN
     expect(await screen.findByTestId("feedback-url")).toHaveTextContent("provider-feedback/tok");
     expect(screen.getByText("Configure the Brevo webhook")).toBeInTheDocument();
+    expect(screen.getByText(/Anyone with it can post delivery events/)).toBeVisible();
     expect(screen.getByRole("link", { name: /Full setup guide/ })).toHaveAttribute(
       "href",
       "https://docs.example.com/concepts/providers/brevo/",

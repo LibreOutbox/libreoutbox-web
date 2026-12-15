@@ -2942,6 +2942,16 @@
                 }
               }
             }
+          },
+          "503": {
+            "description": "Feedback verification temporarily unavailable",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
           }
         }
       }
@@ -13102,7 +13112,7 @@
           },
           "trackingSource": {
             "type": "string",
-            "description": "Who tracks opens and clicks (default LIBREOUTBOX). PROVIDER is only allowed for types with engagementFeedback (Brevo): LibreOutbox then adds no pixel, keeps links unchanged and records the opens and clicks the provider reports; tracking must be enabled in the provider account. With LIBREOUTBOX, opens and clicks the provider reports are ignored; turn the provider's own tracking off to avoid a second pixel and double-redirected links (Brevo offers no per-email switch)",
+            "description": "Who tracks opens and clicks (defaults to defaultTrackingSource of the type). PROVIDER is only allowed for types with engagementFeedback: LibreOutbox then adds no pixel, keeps links unchanged and records the opens and clicks the provider reports; tracking must be enabled in the provider account. With LIBREOUTBOX, opens and clicks the provider reports are ignored. SES applies both switches automatically. Brevo requires account-level configuration.",
             "enum": [
               "LIBREOUTBOX",
               "PROVIDER"
@@ -16208,6 +16218,14 @@
             "type": "boolean",
             "description": "Tracks opens and clicks itself and reports them; only then can a provider use trackingSource PROVIDER"
           },
+          "defaultTrackingSource": {
+            "type": "string",
+            "description": "Tracking source used when creating a provider without an explicit choice",
+            "enum": [
+              "LIBREOUTBOX",
+              "PROVIDER"
+            ]
+          },
           "settings": {
             "type": "array",
             "items": {
@@ -16216,6 +16234,7 @@
           }
         },
         "required": [
+          "defaultTrackingSource",
           "deliveryFeedback",
           "developmentOnly",
           "displayName",

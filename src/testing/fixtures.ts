@@ -182,6 +182,7 @@ export function buildProviderTypes(): Schema<"ProviderTypeResponse">[] {
       displayName: "Brevo",
       developmentOnly: false,
       deliveryFeedback: true,
+      defaultTrackingSource: "LIBREOUTBOX",
       engagementFeedback: true,
       feedbackSupported: true,
       settings: [
@@ -221,6 +222,7 @@ export function buildProviderTypes(): Schema<"ProviderTypeResponse">[] {
       displayName: "Console (development)",
       developmentOnly: true,
       deliveryFeedback: false,
+      defaultTrackingSource: "LIBREOUTBOX",
       engagementFeedback: false,
       feedbackSupported: false,
       settings: [],
@@ -230,6 +232,7 @@ export function buildProviderTypes(): Schema<"ProviderTypeResponse">[] {
       displayName: "SMTP server",
       developmentOnly: false,
       deliveryFeedback: false,
+      defaultTrackingSource: "LIBREOUTBOX",
       engagementFeedback: false,
       feedbackSupported: false,
       settings: [

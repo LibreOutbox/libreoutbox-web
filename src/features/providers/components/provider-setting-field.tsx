@@ -77,7 +77,11 @@ export function ProviderSettingField({ control, setting, stored }: ProviderSetti
                 aria-invalid={fieldState.invalid || undefined}
                 aria-describedby={describedBy}
               >
-                {setting.required ? null : (
+                {setting.required ? (
+                  <NativeSelectOption value="" disabled>
+                    Choose {setting.label}
+                  </NativeSelectOption>
+                ) : (
                   <NativeSelectOption value="">Not set</NativeSelectOption>
                 )}
                 {setting.allowedValues.map((option) => (
