@@ -24,6 +24,19 @@ export const EVENT_DESCRIPTIONS: Record<MessageEventType, string> = {
   UNSUBSCRIBED: "The recipient unsubscribed.",
 };
 
+/** An open the mail app made by loading images before anyone read the email. */
+export const AUTOMATED_OPEN_DESCRIPTION =
+  "The mail app loaded the tracking image before the email was read.";
+
+/** What a lifecycle event means, telling prefetched opens apart from opens by a person. */
+export function eventDescription(event: { type: MessageEventType; automated: boolean }): string {
+  if (event.type === "OPENED" && event.automated) {
+    return AUTOMATED_OPEN_DESCRIPTION;
+  }
+
+  return EVENT_DESCRIPTIONS[event.type];
+}
+
 type CodeInfo = { title: string; hint: string; renderError?: boolean };
 
 const CODES: Record<string, CodeInfo> = {
@@ -67,6 +80,10 @@ const CODES: Record<string, CodeInfo> = {
   HARD_BOUNCE: {
     title: "Hard bounce",
     hint: "The address does not accept email. It has been suppressed.",
+  },
+  PROVIDER_REJECTED: {
+    title: "Rejected after acceptance",
+    hint: "The provider accepted the email but then refused to deliver it, for example after a content or virus check. Check the timeline and the provider's account.",
   },
   SOFT_BOUNCE: {
     title: "Soft bounce",

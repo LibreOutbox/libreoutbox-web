@@ -32,7 +32,7 @@ export const GLOSSARY = {
   providerRateLimit:
     "Maximum emails per second through this provider, shared by all workers. Leave empty to use the server default.",
   feedbackWebhook:
-    "A secret URL the provider calls with deliveries, bounces, complaints, opens and clicks. Anyone with the URL can post events, so keep it private and rotate it if it leaks.",
+    "A secret URL the provider calls with deliveries, bounces, complaints, opens and clicks. Unless the provider signs its events, anyone with the URL can post events, so keep it private and rotate it if it leaks.",
   provider:
     "An account at an email provider. Switching providers never changes your templates, contacts or integrations.",
   defaultProvider: "Used by every send that does not choose a provider explicitly.",

@@ -100,7 +100,7 @@ export function ProviderCard({
             <StatusBadge
               status={provider.feedback.configured ? "ACTIVE" : "PENDING"}
               tone={provider.feedback.configured ? "success" : "warning"}
-              label={provider.feedback.configured ? "Webhook configured" : "Webhook not set up"}
+              label={provider.feedback.configured ? "Webhook URL issued" : "Webhook not set up"}
             />
           ) : null}
         </div>

@@ -2552,7 +2552,7 @@ export type components = {
       };
       smtp?: components["schemas"]["SmtpSettingsRequest"];
       /**
-       * @description Who tracks opens and clicks (default LIBREOUTBOX). PROVIDER is only allowed for types with engagementFeedback (Brevo): LibreOutbox then adds no pixel, keeps links unchanged and records the opens and clicks the provider reports; tracking must be enabled in the provider account. With LIBREOUTBOX, opens and clicks the provider reports are ignored; turn the provider's own tracking off to avoid a second pixel and double-redirected links (Brevo offers no per-email switch)
+       * @description Who tracks opens and clicks (defaults to defaultTrackingSource of the type). PROVIDER is only allowed for types with engagementFeedback: LibreOutbox then adds no pixel, keeps links unchanged and records the opens and clicks the provider reports; tracking must be enabled in the provider account. With LIBREOUTBOX, opens and clicks the provider reports are ignored. SES applies both switches automatically. Brevo requires account-level configuration.
        * @enum {string}
        */
       trackingSource?: "LIBREOUTBOX" | "PROVIDER";
@@ -3524,6 +3524,11 @@ export type components = {
     };
     /** @description An email provider type and its provider settings */
     ProviderTypeResponse: {
+      /**
+       * @description Tracking source used when creating a provider without an explicit choice
+       * @enum {string}
+       */
+      defaultTrackingSource: "LIBREOUTBOX" | "PROVIDER";
       /** @description Reports deliveries through feedback */
       deliveryFeedback: boolean;
       /** @description Only for local development */
@@ -9233,6 +9238,15 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Feedback verification temporarily unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "*/*": components["schemas"]["ErrorResponse"];
         };
       };
     };

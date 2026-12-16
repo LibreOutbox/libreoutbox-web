@@ -1,7 +1,7 @@
 "use client";
 
 import { api, type Schema } from "@/lib/api/openapi";
-import { useApi, useApiList } from "@/lib/api/swr";
+import { useApi, useApiList, usePolledApi } from "@/lib/api/swr";
 
 export type Message = Schema<"MessageResponse">;
 export type MessageDetail = Schema<"MessageDetailResponse">;
@@ -82,13 +82,30 @@ export function useMessagePreview(id: string) {
   );
 }
 
+/** How long after sending the detail page keeps polling for provider events. */
+export const SENT_POLL_WINDOW_MS = 60 * 60 * 1000;
+
+/**
+ * Polls queued messages quickly and recently sent ones slowly: delivery events usually arrive within
+ * minutes. Older messages refresh when the user returns to the tab instead.
+ */
+export function messageRefreshInterval(
+  message: Pick<MessageDetail, "status" | "sentAt"> | undefined,
+  now = Date.now(),
+): number {
+  if (message?.status === "QUEUED") {
+    return 3000;
+  }
+
+  const sentAt = message?.sentAt ? Date.parse(message.sentAt) : Number.NaN;
+  const recent = now - sentAt < SENT_POLL_WINDOW_MS;
+
+  return message?.status === "SENT" && recent ? 15_000 : 0;
+}
+
 export function useMessage(id: string) {
-  return useApi(
-    "/api/v1/messages/{id}",
-    { params: { id } },
-    {
-      refreshInterval: (latest) => (latest?.status === "QUEUED" ? 3000 : 0),
-    },
+  return usePolledApi("/api/v1/messages/{id}", { params: { id } }, (latest) =>
+    messageRefreshInterval(latest),
   );
 }
 

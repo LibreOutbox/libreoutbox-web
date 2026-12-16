@@ -11,6 +11,7 @@ export const DOCS_PAGES = {
   partials: "concepts/templates/partials/",
   templateHelpers: "guides/template-language/",
   personaliseTemplates: "guides/personalise-emails/",
+  awsSes: "concepts/providers/aws-ses/",
   brevo: "concepts/providers/brevo/",
   publishPaths: "self-hosting/production/#how-to-publish-the-paths",
 } as const;

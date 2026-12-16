@@ -12,7 +12,7 @@ export type FeedbackInstructions = {
   docsPage?: string;
 };
 
-const BREVO: FeedbackInstructions = {
+export const BREVO: FeedbackInstructions = {
   title: "Configure the Brevo webhook",
   steps: [
     "In Brevo, open Transactional → Settings → Webhooks and add a new webhook.",
@@ -25,7 +25,20 @@ const BREVO: FeedbackInstructions = {
   docsPage: DOCS_PAGES.brevo,
 };
 
-const GENERIC: FeedbackInstructions = {
+export const AWS_SES: FeedbackInstructions = {
+  title: "Connect Amazon SNS",
+  steps: [
+    "In your Amazon SES configuration set, choose your Standard SNS topic as the event destination. Select Deliveries, Delivery delays, Hard bounces, Complaints, Rejects, Opens and Clicks.",
+    "In Amazon SNS, set the topic’s signature version to 2. Create an HTTPS subscription with the URL below and leave raw message delivery off.",
+    "Check that the subscription becomes Confirmed. LibreOutbox verifies and confirms it automatically.",
+    "Set a longer delivery retry policy on the subscription to cover rate limits and outages. Attach a Standard SQS dead-letter queue and monitor it for undelivered events.",
+    "Send a tracked email to yourself and check its timeline under Messages.",
+  ],
+  note: "Keep this URL private. If you issue a new URL, replace the SNS subscription.",
+  docsPage: DOCS_PAGES.awsSes,
+};
+
+export const GENERIC: FeedbackInstructions = {
   title: "Configure the provider webhook",
   steps: [
     "Open the webhook or event notification settings of your email provider.",
@@ -33,7 +46,3 @@ const GENERIC: FeedbackInstructions = {
     "Save, then send a test email to check that events arrive on the message.",
   ],
 };
-
-export function feedbackInstructions(type: string): FeedbackInstructions {
-  return type === "BREVO" ? BREVO : GENERIC;
-}

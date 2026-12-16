@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import useSWR, { useSWRConfig, type SWRConfiguration } from "swr";
 import useSWRInfinite, { type SWRInfiniteConfiguration } from "swr/infinite";
 
@@ -47,6 +48,29 @@ export function useApi<P extends PathsWith<"get">>(
     workspaceFetcher<ApiResult<P, "get">>,
     config,
   );
+}
+
+/**
+ * Like {@link useApi}, polling at an interval chosen from each response (0 stops polling). Pass
+ * this instead of a `refreshInterval` function: SWR evaluates such a function only while polling is
+ * already running, and React Compiler keeps the same function across renders, so polling that is
+ * off before the first response would never start. The interval is chosen after every successful
+ * request, including polls that return unchanged data, so time-based intervals end on time.
+ */
+export function usePolledApi<P extends PathsWith<"get">>(
+  path: P | null,
+  options: GetOptions<P> | undefined,
+  intervalOf: (data: ApiResult<P, "get">) => number,
+) {
+  const [refreshInterval, setRefreshInterval] = useState(0);
+
+  return useApi(path, options, {
+    refreshInterval,
+    onSuccess: (data) => {
+      const next = intervalOf(data);
+      setRefreshInterval(Number.isFinite(next) && next > 0 ? next : 0);
+    },
+  });
 }
 
 /**

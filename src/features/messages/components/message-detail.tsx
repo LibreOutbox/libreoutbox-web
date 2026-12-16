@@ -14,6 +14,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useRefetchOnFocus } from "@/hooks/use-refetch-on-focus";
 import { getErrorMessage } from "@/lib/api/errors";
 import { usePermissions } from "@/lib/auth/use-current-workspace";
 import { formatDateTime, humanizeEnum } from "@/lib/format";
@@ -24,7 +25,7 @@ import {
   useMessage,
   type MessageDetail as MessageDetailData,
 } from "../api/messages";
-import { describeErrorCode, EVENT_DESCRIPTIONS, STATUS_DESCRIPTIONS } from "../lib/message-codes";
+import { describeErrorCode, eventDescription, STATUS_DESCRIPTIONS } from "../lib/message-codes";
 import { describeTracking, eventSourceSuffix } from "../lib/tracking";
 import { MessagePreviewCard } from "./message-preview-card";
 
@@ -55,6 +56,7 @@ function MessageProblem({ message }: { message: MessageDetailData }) {
 export function MessageDetail({ id }: { id: string }) {
   const { data: message, error, mutate } = useMessage(id);
   const { can } = usePermissions();
+  useRefetchOnFocus(mutate, message?.status === "SENT");
 
   async function cancel() {
     try {
@@ -210,7 +212,7 @@ export function MessageDetail({ id }: { id: string }) {
                       ) : null}
                     </p>
                     <p className="text-xs text-muted-foreground">
-                      {formatDateTime(event.occurredAt)} · {EVENT_DESCRIPTIONS[event.type]}
+                      {formatDateTime(event.occurredAt)} · {eventDescription(event)}
                       {eventSourceSuffix(event)}
                     </p>
                     {event.url ? (

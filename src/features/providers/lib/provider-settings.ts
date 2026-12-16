@@ -149,7 +149,12 @@ export function toProviderFormValues(
     settings: Object.fromEntries(
       providerType.settings.map((setting) => [setting.name, initialSetting(setting, provider)]),
     ),
-    trackingSource: provider?.trackingSource ?? "LIBREOUTBOX",
+    // Only select provider tracking when the type explicitly advertises it as the default.
+    trackingSource:
+      provider?.trackingSource ??
+      (providerType.engagementFeedback && providerType.defaultTrackingSource === "PROVIDER"
+        ? "PROVIDER"
+        : "LIBREOUTBOX"),
     clearSecrets: Object.fromEntries(
       providerType.settings
         .filter((setting) => setting.secret)

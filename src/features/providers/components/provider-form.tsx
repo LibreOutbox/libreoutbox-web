@@ -20,6 +20,7 @@ import {
   toProviderFormValues,
   type ProviderFormValues,
 } from "../lib/provider-settings";
+import { providerMetadata } from "./provider-metadata";
 import { ProviderSettingField } from "./provider-setting-field";
 
 type ProviderFormProps = {
@@ -98,10 +99,14 @@ export function ProviderForm({ providerType, provider, onSubmit, onCancel }: Pro
             ]}
             info={
               <InfoTip label="About tracking">
-                If LibreOutbox tracks, turn off {providerType.displayName}&apos;s own open and click
-                tracking to avoid a second pixel and double-redirected links. If{" "}
-                {providerType.displayName} tracks, LibreOutbox records the opens and clicks from its
-                webhook events, so set up the feedback webhook.
+                {providerMetadata(providerType.type).trackingHint ?? (
+                  <>
+                    If LibreOutbox tracks, turn off {providerType.displayName}&apos;s own open and
+                    click tracking to avoid a second pixel and double-redirected links. If{" "}
+                    {providerType.displayName} tracks, LibreOutbox records the opens and clicks from
+                    its webhook events, so set up the feedback webhook.
+                  </>
+                )}
               </InfoTip>
             }
           />

@@ -4,11 +4,12 @@ import { CopyButton } from "@/components/copy-button";
 import { DocsLink } from "@/components/docs-link";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 
-import { feedbackInstructions } from "../lib/feedback-instructions";
+import { feedbackInstructions, providerMetadata } from "./provider-metadata";
 
 /** Shows a freshly issued webhook URL once, with the provider's setup steps. */
 export function FeedbackUrlPanel({ type, url }: { type: string; url: string }) {
   const instructions = feedbackInstructions(type);
+  const verified = providerMetadata(type).verifiesFeedback === true;
 
   return (
     <div className="space-y-3">
@@ -16,8 +17,9 @@ export function FeedbackUrlPanel({ type, url }: { type: string; url: string }) {
         <AlertTriangle aria-hidden />
         <AlertTitle>Copy this URL now</AlertTitle>
         <AlertDescription>
-          It is shown only once. Anyone with it can post delivery events for this provider. Issue a
-          new one if it leaks.
+          {verified
+            ? "It is shown only once. Keep it private and issue a new one if it leaks."
+            : "It is shown only once. Anyone with it can post delivery events for this provider. Issue a new one if it leaks."}
         </AlertDescription>
       </Alert>
       <div className="flex items-center gap-2 rounded-md border bg-muted/40 p-2">

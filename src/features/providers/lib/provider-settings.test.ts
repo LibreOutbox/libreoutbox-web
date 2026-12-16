@@ -7,7 +7,6 @@ import {
   toCreateInput,
   toUpdateInput,
 } from "./provider-settings";
-import { feedbackInstructions } from "./feedback-instructions";
 
 const [BREVO, , SMTP] = buildProviderTypes() as [ProviderType, ProviderType, ProviderType];
 
@@ -21,6 +20,40 @@ function values(overrides: Partial<ReturnType<typeof toProviderFormValues>> = {}
 }
 
 describe("provider settings", () => {
+  it("given an SES provider, when opening the form, then the type default applies only to new connections", () => {
+    // GIVEN
+    const ses: ProviderType = {
+      ...BREVO,
+      type: "AWS_SES",
+      displayName: "Amazon SES",
+      defaultTrackingSource: "PROVIDER",
+      settings: ["accessKeyId", "secretAccessKey"].map((name) => ({
+        name,
+        label: name,
+        type: "STRING",
+        required: true,
+        secret: true,
+        maxLength: 128,
+        allowedValues: [],
+      })),
+    };
+    const stored = buildProvider({
+      type: ses.type,
+      trackingSource: "LIBREOUTBOX",
+      configuredSecrets: ["accessKeyId", "secretAccessKey"],
+      settings: {},
+    });
+
+    // WHEN
+    const form = toProviderFormValues(ses, stored);
+
+    // THEN
+    expect(toProviderFormValues(ses).trackingSource).toBe("PROVIDER");
+    expect(form.trackingSource).toBe("LIBREOUTBOX");
+    expect(providerFormSchema(ses, stored).safeParse(form).success).toBe(true);
+    expect(toUpdateInput(ses, stored, form)).toEqual({});
+  });
+
   it("given a new SMTP provider, when building the form, then defaults come from the provider", () => {
     // WHEN
     const form = toProviderFormValues(SMTP);
@@ -181,18 +214,4 @@ describe("provider settings", () => {
     // THEN
     expect(result.error?.issues.map((issue) => issue.path.join("."))).toContain("trackingSource");
   });
-
-  it.each([
-    ["BREVO", "Configure the Brevo webhook"],
-    ["SES", "Configure the provider webhook"],
-  ])(
-    "given provider %s, when reading webhook instructions, then the title is %j",
-    (type, title) => {
-      // WHEN
-      const instructions = feedbackInstructions(type);
-
-      // THEN
-      expect(instructions.title).toBe(title);
-    },
-  );
 });

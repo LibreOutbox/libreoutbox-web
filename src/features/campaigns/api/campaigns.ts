@@ -1,7 +1,7 @@
 "use client";
 
 import { api, type Schema } from "@/lib/api/openapi";
-import { useApi, useApiList } from "@/lib/api/swr";
+import { useApi, useApiList, usePolledApi } from "@/lib/api/swr";
 
 export const CAMPAIGN_STATUSES = [
   "DRAFT",
@@ -42,11 +42,9 @@ export function useCampaigns(query: {
 }
 
 export function useCampaign(id: string) {
-  return useApi(
-    "/api/v1/campaigns/{id}",
-    { params: { id } },
-    // Keep progress fresh while the campaign is sending.
-    { refreshInterval: (latest) => (latest?.status === "SENDING" ? 5000 : 0) },
+  // Keep progress fresh while the campaign is sending.
+  return usePolledApi("/api/v1/campaigns/{id}", { params: { id } }, (latest) =>
+    latest.status === "SENDING" ? 5000 : 0,
   );
 }
 
