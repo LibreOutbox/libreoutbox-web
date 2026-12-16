@@ -1,5 +1,20 @@
 # Changelog
 
+## [1.1.0](https://github.com/LibreOutbox/libreoutbox-web/compare/v1.0.1...v1.1.0) (2026-12-16)
+
+
+### Features
+
+* **providers:** add the Amazon SES provider ([#27](https://github.com/LibreOutbox/libreoutbox-web/issues/27)) ([f2d7388](https://github.com/LibreOutbox/libreoutbox-web/commit/f2d73888be9efcc6a0c16c6d478b8ac036f66104))
+
+
+### Dependencies and build
+
+* **deps:** bump lucide-react from 1.88.0 to 1.89.0 ([#25](https://github.com/LibreOutbox/libreoutbox-web/issues/25)) ([18c5acd](https://github.com/LibreOutbox/libreoutbox-web/commit/18c5acdc25c4ea0be0f9d9d6e47a1902b38e2a58))
+* **deps:** bump radix-ui from 1.8.2 to 1.8.3 ([#22](https://github.com/LibreOutbox/libreoutbox-web/issues/22)) ([5030cf1](https://github.com/LibreOutbox/libreoutbox-web/commit/5030cf1635d6d011130ee83fbebe6bc47e56d825))
+* **deps:** bump radix-ui from 1.8.3 to 1.8.4 ([#26](https://github.com/LibreOutbox/libreoutbox-web/issues/26)) ([3fa8242](https://github.com/LibreOutbox/libreoutbox-web/commit/3fa8242c1eb11c3db52496f598f50fb00e800128))
+* **deps:** bump the react-next group across 1 directory with 2 updates ([#23](https://github.com/LibreOutbox/libreoutbox-web/issues/23)) ([6b905b1](https://github.com/LibreOutbox/libreoutbox-web/commit/6b905b1c0b8c85a7cdf455d2e14228070ef70440))
+
 ## [1.0.1](https://github.com/LibreOutbox/libreoutbox-web/compare/v1.0.0...v1.0.1) (2026-12-13)
 
 
