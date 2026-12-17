@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.1](https://github.com/LibreOutbox/libreoutbox-web/compare/v1.1.0...v1.1.1) (2026-12-17)
+
+
+### Dependencies and build
+
+* **deps:** bump @hookform/resolvers from 7.0.12 to 7.0.13 ([#32](https://github.com/LibreOutbox/libreoutbox-web/issues/32)) ([9cf0530](https://github.com/LibreOutbox/libreoutbox-web/commit/9cf0530e88b8ce9a6543366163d8cabde135dca0))
+
 ## [1.1.0](https://github.com/LibreOutbox/libreoutbox-web/compare/v1.0.1...v1.1.0) (2026-12-16)
 
 
