@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.2.0](https://github.com/LibreOutbox/libreoutbox-web/compare/v1.1.1...v1.2.0) (2026-12-17)
+
+
+### Features
+
+* **mcp:** show the configured MCP server URL ([#34](https://github.com/LibreOutbox/libreoutbox-web/issues/34)) ([72b1d68](https://github.com/LibreOutbox/libreoutbox-web/commit/72b1d68c327b36e37617c813276a00bd4a743af2))
+
 ## [1.1.1](https://github.com/LibreOutbox/libreoutbox-web/compare/v1.1.0...v1.1.1) (2026-12-17)
 
 
