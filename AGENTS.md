@@ -22,7 +22,7 @@ volume so repeated runs stay fast. Give containers a memory limit; the build mac
 
 ```sh
 # Shorthand used below
-alias lo-node='docker run --rm -it --memory=2g -v "$PWD":/app -w /app -v libreoutbox-npm-cache:/root/.npm node:26.14.0-trixie-slim'
+alias lo-node='docker run --rm -it --memory=2g -v "$PWD":/app -w /app -v libreoutbox-npm-cache:/root/.npm node:26.15.1-trixie-slim'
 
 lo-node npm ci                 # install exactly what package-lock.json pins
 lo-node npm run check          # format:check + lint + typecheck + generate:api:check + test:coverage
