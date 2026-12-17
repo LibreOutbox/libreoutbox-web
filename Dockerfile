@@ -6,8 +6,8 @@
 # CA certificates and tzdata, but no shell, package manager or coreutils. The build stage uses Debian 13
 # as well, so native modules in the standalone output (sharp) are built for the same C library.
 
-ARG BUILD_IMAGE=node:26.14.0-trixie-slim@sha256:0266f6c9d930c7e62881a56f737231ea23fc02b0e96703da0784a09032f71389
-ARG RUNTIME_IMAGE=gcr.io/distroless/nodejs26-debian13:nonroot@sha256:98f3e55809fbef854a14bbcfc7a83e70906ff818643b60ff1c997a1c9ff49ac9
+ARG BUILD_IMAGE=node:26.15.1-trixie-slim@sha256:4c639e467eb49f2898bf18c790355d70dbc50d4b179af2370e202e30e57d96bf
+ARG RUNTIME_IMAGE=gcr.io/distroless/nodejs26-debian13:nonroot@sha256:1999add58ac3e8267655ac284abb7a518edd4bc39c2d41fa77beb50844421661
 
 FROM ${BUILD_IMAGE} AS base
 ENV NEXT_TELEMETRY_DISABLED=1
