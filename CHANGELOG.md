@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.2.1](https://github.com/LibreOutbox/libreoutbox-web/compare/v1.2.0...v1.2.1) (2026-12-17)
+
+
+### Dependencies and build
+
+* upgrade Node.js to 26.15.1 ([#36](https://github.com/LibreOutbox/libreoutbox-web/issues/36)) ([6b0a85c](https://github.com/LibreOutbox/libreoutbox-web/commit/6b0a85c4b2c3c0f16d431d182c1769171e5e4207))
+
 ## [1.2.0](https://github.com/LibreOutbox/libreoutbox-web/compare/v1.1.1...v1.2.0) (2026-12-17)
 
 
