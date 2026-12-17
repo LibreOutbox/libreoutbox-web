@@ -2,6 +2,7 @@ import {
   API_URL_META_NAME,
   DOCS_URL_META_NAME,
   getClientRuntimeEnv,
+  MCP_URL_META_NAME,
   readServerRuntimeEnv,
   resetClientRuntimeEnvForTests,
   toOrigin,
@@ -87,6 +88,34 @@ describe("readServerRuntimeEnv documentation URL", () => {
   );
 });
 
+describe("readServerRuntimeEnv MCP URL", () => {
+  const api = { LIBREOUTBOX_API_URL: "https://api.example.com" };
+
+  it.each([
+    [undefined, undefined],
+    ["", undefined],
+    ["https://mcp.example.com/", "https://mcp.example.com"],
+    ["https://example.com/tools/mcp", "https://example.com/tools/mcp"],
+  ])("given LIBREOUTBOX_MCP_URL %j, when reading, then mcpUrl is %j", (value, expected) => {
+    // WHEN
+    const env = readServerRuntimeEnv({ ...api, LIBREOUTBOX_MCP_URL: value });
+
+    // THEN
+    expect(env.mcpUrl).toBe(expected);
+  });
+
+  it.each([["not a url"], ["javascript:alert(1)"]])(
+    "given the invalid MCP URL %j, when reading, then it throws a configuration error",
+    (value) => {
+      // WHEN
+      const read = () => readServerRuntimeEnv({ ...api, LIBREOUTBOX_MCP_URL: value });
+
+      // THEN
+      expect(read).toThrow(/LIBREOUTBOX_MCP_URL/);
+    },
+  );
+});
+
 describe("getClientRuntimeEnv", () => {
   afterEach(() => {
     document.head.innerHTML = "";
@@ -112,6 +141,17 @@ describe("getClientRuntimeEnv", () => {
 
     // THEN
     expect(env.docsUrl).toBe("https://docs.example.com");
+  });
+
+  it("given the MCP URL meta tag, when reading in the browser, then mcpUrl is set", () => {
+    // GIVEN
+    document.head.innerHTML = `<meta name="${MCP_URL_META_NAME}" content="https://mcp.example.com">`;
+
+    // WHEN
+    const env = getClientRuntimeEnv();
+
+    // THEN
+    expect(env.mcpUrl).toBe("https://mcp.example.com");
   });
 
   it("given an invalid build-time documentation URL, when reading, then only the links are hidden", () => {

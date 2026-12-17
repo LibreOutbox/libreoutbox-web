@@ -9,6 +9,7 @@ import { AppProviders } from "@/components/providers/app-providers";
 import {
   API_URL_META_NAME,
   DOCS_URL_META_NAME,
+  MCP_URL_META_NAME,
   readServerRuntimeEnv,
   type RuntimeEnv,
 } from "@/config/runtime-env";
@@ -51,6 +52,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         {/* Public runtime configuration for the browser (React hoists it into <head>). */}
         {env ? <meta name={API_URL_META_NAME} content={env.apiUrl} /> : null}
         {env?.docsUrl ? <meta name={DOCS_URL_META_NAME} content={env.docsUrl} /> : null}
+        {env?.mcpUrl ? <meta name={MCP_URL_META_NAME} content={env.mcpUrl} /> : null}
         {env ? (
           <AppProviders nonce={nonce}>{children}</AppProviders>
         ) : (
