@@ -44,6 +44,8 @@ docker run -d -p 3000:3000 --read-only --cap-drop ALL \
 
 `LIBREOUTBOX_API_URL` is read at runtime, so one image works for every deployment; it is the URL the
 browser uses to reach the API. `LIBREOUTBOX_DOCS_URL` (optional) adds links to the documentation.
+`LIBREOUTBOX_MCP_URL` (optional) is the MCP server URL shown for connecting AI assistants, when the
+server serves MCP from its own host; it defaults to the API URL followed by `/mcp`.
 Images are signed and carry build provenance and an SBOM; [SECURITY.md](SECURITY.md) shows how to
 verify them.
 

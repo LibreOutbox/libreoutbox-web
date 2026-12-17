@@ -285,6 +285,158 @@
         }
       }
     },
+    "/mcp/oauth/token": {
+      "post": {
+        "tags": [
+          "OAuth authorization server"
+        ],
+        "summary": "Exchange an authorization code or refresh token for tokens",
+        "description": "grant_type=authorization_code (code, redirect_uri, client_id, code_verifier, resource) or grant_type=refresh_token (refresh_token, client_id, optional narrower scope, resource). Refresh tokens rotate: each can be used once, and reusing one revokes the grant.",
+        "operationId": "token",
+        "requestBody": {
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "grant_type": {
+                    "type": "string"
+                  },
+                  "code": {
+                    "type": "string"
+                  },
+                  "redirect_uri": {
+                    "type": "string"
+                  },
+                  "client_id": {
+                    "type": "string"
+                  },
+                  "code_verifier": {
+                    "type": "string"
+                  },
+                  "refresh_token": {
+                    "type": "string"
+                  },
+                  "scope": {
+                    "type": "string"
+                  },
+                  "resource": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Tokens",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TokenResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "invalid_request, invalid_grant, unsupported_grant_type, invalid_scope or invalid_target",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OAuthErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "invalid_client",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OAuthErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "temporarily_unavailable (rate limited)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OAuthErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error (details are only in the server logs)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/mcp/oauth/revoke": {
+      "post": {
+        "tags": [
+          "OAuth authorization server"
+        ],
+        "summary": "Revoke a refresh or access token (RFC 7009)",
+        "description": "Revokes the whole grant the token belongs to, if it was issued to the client. Answers 200 for unknown tokens too.",
+        "operationId": "revoke",
+        "requestBody": {
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "token": {
+                    "type": "string"
+                  },
+                  "token_type_hint": {
+                    "type": "string"
+                  },
+                  "client_id": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Revoked or unknown"
+          },
+          "429": {
+            "description": "temporarily_unavailable (rate limited)",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/OAuthErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error (details are only in the server logs)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/workspaces": {
       "get": {
         "tags": [
@@ -5671,158 +5823,6 @@
         }
       }
     },
-    "/api/oauth/token": {
-      "post": {
-        "tags": [
-          "OAuth authorization server"
-        ],
-        "summary": "Exchange an authorization code or refresh token for tokens",
-        "description": "grant_type=authorization_code (code, redirect_uri, client_id, code_verifier, resource) or grant_type=refresh_token (refresh_token, client_id, optional narrower scope, resource). Refresh tokens rotate: each can be used once, and reusing one revokes the grant.",
-        "operationId": "token",
-        "requestBody": {
-          "content": {
-            "application/x-www-form-urlencoded": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "grant_type": {
-                    "type": "string"
-                  },
-                  "code": {
-                    "type": "string"
-                  },
-                  "redirect_uri": {
-                    "type": "string"
-                  },
-                  "client_id": {
-                    "type": "string"
-                  },
-                  "code_verifier": {
-                    "type": "string"
-                  },
-                  "refresh_token": {
-                    "type": "string"
-                  },
-                  "scope": {
-                    "type": "string"
-                  },
-                  "resource": {
-                    "type": "string"
-                  }
-                }
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Tokens",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/TokenResponse"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "invalid_request, invalid_grant, unsupported_grant_type, invalid_scope or invalid_target",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/OAuthErrorResponse"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "invalid_client",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/OAuthErrorResponse"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "temporarily_unavailable (rate limited)",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/OAuthErrorResponse"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Unexpected error (details are only in the server logs)",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/oauth/revoke": {
-      "post": {
-        "tags": [
-          "OAuth authorization server"
-        ],
-        "summary": "Revoke a refresh or access token (RFC 7009)",
-        "description": "Revokes the whole grant the token belongs to, if it was issued to the client. Answers 200 for unknown tokens too.",
-        "operationId": "revoke",
-        "requestBody": {
-          "content": {
-            "application/x-www-form-urlencoded": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "token": {
-                    "type": "string"
-                  },
-                  "token_type_hint": {
-                    "type": "string"
-                  },
-                  "client_id": {
-                    "type": "string"
-                  }
-                }
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Revoked or unknown"
-          },
-          "429": {
-            "description": "temporarily_unavailable (rate limited)",
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/OAuthErrorResponse"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Unexpected error (details are only in the server logs)",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/api/v1/workspaces/{workspaceId}/members/{userId}": {
       "delete": {
         "tags": [
@@ -8209,6 +8209,228 @@
               "*/*": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error (details are only in the server logs)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/mcp/oauth/authorize": {
+      "get": {
+        "tags": [
+          "OAuth authorization server"
+        ],
+        "summary": "Start an authorization (authorization code flow with PKCE)",
+        "description": "Validates the request and redirects the browser to the dashboard's consent page (libreoutbox.oauth.consent-url) with ?request=<handle>. Errors are redirected to the client's registered redirect URI (with state and iss) once it is known, otherwise to the consent page with ?error=<code>. PKCE with S256 is required.",
+        "operationId": "authorize",
+        "parameters": [
+          {
+            "name": "response_type",
+            "in": "query",
+            "description": "Must be code",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "client_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "redirect_uri",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "scope",
+            "in": "query",
+            "description": "Space-separated scopes (permission names)",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "state",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "code_challenge",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "code_challenge_method",
+            "in": "query",
+            "description": "Must be S256",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "resource",
+            "in": "query",
+            "description": "The MCP server URL (RFC 8707)",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "302": {
+            "description": "Redirect to the consent page or the client"
+          },
+          "429": {
+            "description": "Too many requests from this address"
+          },
+          "500": {
+            "description": "Unexpected error (details are only in the server logs)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/.well-known/openai-apps-challenge": {
+      "get": {
+        "tags": [
+          "MCP"
+        ],
+        "summary": "OpenAI apps domain verification token",
+        "description": "The token configured in libreoutbox.mcp.openai-apps-challenge, as plain text, so the OpenAI platform can verify the domain of the MCP server.",
+        "operationId": "openaiAppsChallenge",
+        "responses": {
+          "200": {
+            "description": "The token",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid or expired credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing permission, workspace or CSRF token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No token is configured",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error (details are only in the server logs)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/mcp/.well-known/openai-apps-challenge": {
+      "get": {
+        "tags": [
+          "MCP"
+        ],
+        "summary": "OpenAI apps domain verification token",
+        "description": "The token configured in libreoutbox.mcp.openai-apps-challenge, as plain text, so the OpenAI platform can verify the domain of the MCP server.",
+        "operationId": "openaiAppsChallenge_1",
+        "responses": {
+          "200": {
+            "description": "The token",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid or expired credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing permission, workspace or CSRF token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No token is configured",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
                 }
               }
             }
@@ -10759,166 +10981,6 @@
         }
       }
     },
-    "/api/oauth/authorize": {
-      "get": {
-        "tags": [
-          "OAuth authorization server"
-        ],
-        "summary": "Start an authorization (authorization code flow with PKCE)",
-        "description": "Validates the request and redirects the browser to the dashboard's consent page (libreoutbox.oauth.consent-url) with ?request=<handle>. Errors are redirected to the client's registered redirect URI (with state and iss) once it is known, otherwise to the consent page with ?error=<code>. PKCE with S256 is required.",
-        "operationId": "authorize",
-        "parameters": [
-          {
-            "name": "response_type",
-            "in": "query",
-            "description": "Must be code",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "client_id",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "redirect_uri",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "scope",
-            "in": "query",
-            "description": "Space-separated scopes (permission names)",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "state",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "code_challenge",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "code_challenge_method",
-            "in": "query",
-            "description": "Must be S256",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "resource",
-            "in": "query",
-            "description": "The MCP server URL (RFC 8707)",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "302": {
-            "description": "Redirect to the consent page or the client"
-          },
-          "429": {
-            "description": "Too many requests from this address"
-          },
-          "500": {
-            "description": "Unexpected error (details are only in the server logs)",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/.well-known/openai-apps-challenge": {
-      "get": {
-        "tags": [
-          "MCP"
-        ],
-        "summary": "OpenAI apps domain verification token",
-        "description": "The token configured in libreoutbox.mcp.openai-apps-challenge, as plain text, so the OpenAI platform can verify the domain of the MCP server.",
-        "operationId": "openaiAppsChallenge",
-        "responses": {
-          "200": {
-            "description": "The token",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "type": "string"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Missing, invalid or expired credentials",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Missing permission, workspace or CSRF token",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "No token is configured",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "type": "string"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Unexpected error (details are only in the server logs)",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/.well-known/oauth-protected-resource/mcp": {
       "get": {
         "tags": [
@@ -10970,7 +11032,7 @@
         }
       }
     },
-    "/.well-known/oauth-protected-resource": {
+    "/mcp/.well-known/oauth-protected-resource": {
       "get": {
         "tags": [
           "MCP"
@@ -11021,13 +11083,166 @@
         }
       }
     },
+    "/.well-known/oauth-protected-resource": {
+      "get": {
+        "tags": [
+          "MCP"
+        ],
+        "summary": "Protected resource metadata of the MCP endpoint (RFC 9728)",
+        "operationId": "metadata_2",
+        "responses": {
+          "200": {
+            "description": "The metadata",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProtectedResourceMetadataResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid or expired credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing permission, workspace or CSRF token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error (details are only in the server logs)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/mcp/.well-known/oauth-authorization-server": {
+      "get": {
+        "tags": [
+          "OAuth authorization server"
+        ],
+        "summary": "Authorization server metadata (RFC 8414)",
+        "operationId": "metadata_3",
+        "responses": {
+          "200": {
+            "description": "The metadata",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthorizationServerMetadataResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid or expired credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing permission, workspace or CSRF token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error (details are only in the server logs)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/.well-known/oauth-authorization-server/mcp": {
+      "get": {
+        "tags": [
+          "OAuth authorization server"
+        ],
+        "summary": "Authorization server metadata (RFC 8414)",
+        "operationId": "metadata_4",
+        "responses": {
+          "200": {
+            "description": "The metadata",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthorizationServerMetadataResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid or expired credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing permission, workspace or CSRF token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error (details are only in the server logs)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/.well-known/oauth-authorization-server": {
       "get": {
         "tags": [
           "OAuth authorization server"
         ],
         "summary": "Authorization server metadata (RFC 8414)",
-        "operationId": "metadata_2",
+        "operationId": "metadata_5",
         "responses": {
           "200": {
             "description": "The metadata",
@@ -11687,6 +11902,60 @@
           "grantedAt",
           "id",
           "name"
+        ]
+      },
+      "OAuthErrorResponse": {
+        "type": "object",
+        "description": "OAuth error response (RFC 6749 section 5.2)",
+        "properties": {
+          "error": {
+            "type": "string",
+            "example": "invalid_grant"
+          },
+          "error_description": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "example": "The authorization code is invalid."
+          }
+        },
+        "required": [
+          "error"
+        ]
+      },
+      "TokenResponse": {
+        "type": "object",
+        "description": "Token response (RFC 6749 section 5.1)",
+        "properties": {
+          "access_token": {
+            "type": "string",
+            "description": "Opaque access token for the MCP server"
+          },
+          "token_type": {
+            "type": "string",
+            "example": "Bearer"
+          },
+          "expires_in": {
+            "type": "integer",
+            "format": "int64",
+            "example": 900
+          },
+          "refresh_token": {
+            "type": "string",
+            "description": "Single-use refresh token; every refresh returns a new one"
+          },
+          "scope": {
+            "type": "string",
+            "example": "contacts:read campaigns:read"
+          }
+        },
+        "required": [
+          "access_token",
+          "expires_in",
+          "refresh_token",
+          "scope",
+          "token_type"
         ]
       },
       "CreateWorkspaceRequest": {
@@ -14821,60 +15090,6 @@
           "secret"
         ]
       },
-      "OAuthErrorResponse": {
-        "type": "object",
-        "description": "OAuth error response (RFC 6749 section 5.2)",
-        "properties": {
-          "error": {
-            "type": "string",
-            "example": "invalid_grant"
-          },
-          "error_description": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "example": "The authorization code is invalid."
-          }
-        },
-        "required": [
-          "error"
-        ]
-      },
-      "TokenResponse": {
-        "type": "object",
-        "description": "Token response (RFC 6749 section 5.1)",
-        "properties": {
-          "access_token": {
-            "type": "string",
-            "description": "Opaque access token for the MCP server"
-          },
-          "token_type": {
-            "type": "string",
-            "example": "Bearer"
-          },
-          "expires_in": {
-            "type": "integer",
-            "format": "int64",
-            "example": 900
-          },
-          "refresh_token": {
-            "type": "string",
-            "description": "Single-use refresh token; every refresh returns a new one"
-          },
-          "scope": {
-            "type": "string",
-            "example": "contacts:read campaigns:read"
-          }
-        },
-        "required": [
-          "access_token",
-          "expires_in",
-          "refresh_token",
-          "scope",
-          "token_type"
-        ]
-      },
       "UpdateMemberRequest": {
         "type": "object",
         "properties": {
@@ -14938,20 +15153,6 @@
             "maxLength": 500,
             "minLength": 0
           },
-          "unsubscribeUrl": {
-            "type": "string",
-            "description": "Unsubscribe link of the email body ({{unsubscribeUrl}}) with {token}; unset, it uses oneClickUnsubscribeUrl when that is set",
-            "example": "https://links.example.com/unsubscribe?token={token}",
-            "maxLength": 500,
-            "minLength": 0
-          },
-          "openTrackingUrl": {
-            "type": "string",
-            "description": "Open tracking pixel URL with {token}",
-            "example": "https://links.example.com/o/{token}",
-            "maxLength": 500,
-            "minLength": 0
-          },
           "clickTrackingUrl": {
             "type": "string",
             "description": "Click redirect URL with {token} and {index}",
@@ -14963,6 +15164,20 @@
             "type": "string",
             "description": "Provider delivery feedback webhook URL with {token}, shown when a webhook provider (Brevo) is set up or its URL rotated",
             "example": "https://links.example.com/provider-feedback/{token}",
+            "maxLength": 500,
+            "minLength": 0
+          },
+          "unsubscribeUrl": {
+            "type": "string",
+            "description": "Unsubscribe link of the email body ({{unsubscribeUrl}}) with {token}; unset, it uses oneClickUnsubscribeUrl when that is set",
+            "example": "https://links.example.com/unsubscribe?token={token}",
+            "maxLength": 500,
+            "minLength": 0
+          },
+          "openTrackingUrl": {
+            "type": "string",
+            "description": "Open tracking pixel URL with {token}",
+            "example": "https://links.example.com/o/{token}",
             "maxLength": 500,
             "minLength": 0
           }

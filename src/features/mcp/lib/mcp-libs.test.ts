@@ -92,4 +92,12 @@ describe("scopes", () => {
     // THEN
     expect(url).toBe("https://api.example.com/mcp");
   });
+
+  it("given a configured MCP URL, when building the MCP URL, then it is used as is", () => {
+    // WHEN
+    const url = mcpUrl("https://api.example.com", "https://mcp.example.com");
+
+    // THEN
+    expect(url).toBe("https://mcp.example.com");
+  });
 });

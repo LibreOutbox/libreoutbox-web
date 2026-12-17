@@ -12,7 +12,24 @@ export type paths = {
       cookie?: never;
     };
     /** Authorization server metadata (RFC 8414) */
-    get: operations["metadata_2"];
+    get: operations["metadata_5"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/.well-known/oauth-authorization-server/mcp": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Authorization server metadata (RFC 8414) */
+    get: operations["metadata_4"];
     put?: never;
     post?: never;
     delete?: never;
@@ -29,7 +46,7 @@ export type paths = {
       cookie?: never;
     };
     /** Protected resource metadata of the MCP endpoint (RFC 9728) */
-    get: operations["metadata_1"];
+    get: operations["metadata_2"];
     put?: never;
     post?: never;
     delete?: never;
@@ -69,66 +86,6 @@ export type paths = {
     get: operations["openaiAppsChallenge"];
     put?: never;
     post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/oauth/authorize": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /**
-     * Start an authorization (authorization code flow with PKCE)
-     * @description Validates the request and redirects the browser to the dashboard's consent page (libreoutbox.oauth.consent-url) with ?request=<handle>. Errors are redirected to the client's registered redirect URI (with state and iss) once it is known, otherwise to the consent page with ?error=<code>. PKCE with S256 is required.
-     */
-    get: operations["authorize"];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/oauth/revoke": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /**
-     * Revoke a refresh or access token (RFC 7009)
-     * @description Revokes the whole grant the token belongs to, if it was issued to the client. Answers 200 for unknown tokens too.
-     */
-    post: operations["revoke"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/oauth/token": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /**
-     * Exchange an authorization code or refresh token for tokens
-     * @description grant_type=authorization_code (code, redirect_uri, client_id, code_verifier, resource) or grant_type=refresh_token (refresh_token, client_id, optional narrower scope, resource). Refresh tokens rotate: each can be used once, and reusing one revokes the grant.
-     */
-    post: operations["token"];
     delete?: never;
     options?: never;
     head?: never;
@@ -1940,6 +1897,120 @@ export type paths = {
     head?: never;
     /** Change a member's role */
     patch: operations["update"];
+    trace?: never;
+  };
+  "/mcp/.well-known/oauth-authorization-server": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Authorization server metadata (RFC 8414) */
+    get: operations["metadata_3"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/mcp/.well-known/oauth-protected-resource": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Protected resource metadata of the MCP endpoint (RFC 9728) */
+    get: operations["metadata_1"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/mcp/.well-known/openai-apps-challenge": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * OpenAI apps domain verification token
+     * @description The token configured in libreoutbox.mcp.openai-apps-challenge, as plain text, so the OpenAI platform can verify the domain of the MCP server.
+     */
+    get: operations["openaiAppsChallenge_1"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/mcp/oauth/authorize": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Start an authorization (authorization code flow with PKCE)
+     * @description Validates the request and redirects the browser to the dashboard's consent page (libreoutbox.oauth.consent-url) with ?request=<handle>. Errors are redirected to the client's registered redirect URI (with state and iss) once it is known, otherwise to the consent page with ?error=<code>. PKCE with S256 is required.
+     */
+    get: operations["authorize"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/mcp/oauth/revoke": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Revoke a refresh or access token (RFC 7009)
+     * @description Revokes the whole grant the token belongs to, if it was issued to the client. Answers 200 for unknown tokens too.
+     */
+    post: operations["revoke"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/mcp/oauth/token": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Exchange an authorization code or refresh token for tokens
+     * @description grant_type=authorization_code (code, redirect_uri, client_id, code_verifier, resource) or grant_type=refresh_token (refresh_token, client_id, optional narrower scope, resource). Refresh tokens rotate: each can be used once, and reusing one revokes the grant.
+     */
+    post: operations["token"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
     trace?: never;
   };
 };
@@ -4476,7 +4547,7 @@ export type components = {
 };
 export type $defs = Record<string, never>;
 export interface operations {
-  metadata_2: {
+  metadata_5: {
     parameters: {
       query?: never;
       header?: never;
@@ -4523,7 +4594,54 @@ export interface operations {
       };
     };
   };
-  metadata_1: {
+  metadata_4: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description The metadata */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AuthorizationServerMetadataResponse"];
+        };
+      };
+      /** @description Missing, invalid or expired credentials */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Missing permission, workspace or CSRF token */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Unexpected error (details are only in the server logs) */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  metadata_2: {
     parameters: {
       query?: never;
       header?: never;
@@ -4660,166 +4778,6 @@ export interface operations {
         };
         content: {
           "text/plain": string;
-        };
-      };
-      /** @description Unexpected error (details are only in the server logs) */
-      500: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["ErrorResponse"];
-        };
-      };
-    };
-  };
-  authorize: {
-    parameters: {
-      query?: {
-        client_id?: string;
-        code_challenge?: string;
-        /** @description Must be S256 */
-        code_challenge_method?: string;
-        redirect_uri?: string;
-        /** @description The MCP server URL (RFC 8707) */
-        resource?: string;
-        /** @description Must be code */
-        response_type?: string;
-        /** @description Space-separated scopes (permission names) */
-        scope?: string;
-        state?: string;
-      };
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Redirect to the consent page or the client */
-      302: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Too many requests from this address */
-      429: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description Unexpected error (details are only in the server logs) */
-      500: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["ErrorResponse"];
-        };
-      };
-    };
-  };
-  revoke: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: {
-      content: {
-        "application/x-www-form-urlencoded": {
-          client_id?: string;
-          token?: string;
-          token_type_hint?: string;
-        };
-      };
-    };
-    responses: {
-      /** @description Revoked or unknown */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      /** @description temporarily_unavailable (rate limited) */
-      429: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "*/*": components["schemas"]["OAuthErrorResponse"];
-        };
-      };
-      /** @description Unexpected error (details are only in the server logs) */
-      500: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["ErrorResponse"];
-        };
-      };
-    };
-  };
-  token: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: {
-      content: {
-        "application/x-www-form-urlencoded": {
-          client_id?: string;
-          code?: string;
-          code_verifier?: string;
-          grant_type?: string;
-          redirect_uri?: string;
-          refresh_token?: string;
-          resource?: string;
-          scope?: string;
-        };
-      };
-    };
-    responses: {
-      /** @description Tokens */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["TokenResponse"];
-        };
-      };
-      /** @description invalid_request, invalid_grant, unsupported_grant_type, invalid_scope or invalid_target */
-      400: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["OAuthErrorResponse"];
-        };
-      };
-      /** @description invalid_client */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["OAuthErrorResponse"];
-        };
-      };
-      /** @description temporarily_unavailable (rate limited) */
-      429: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["OAuthErrorResponse"];
         };
       };
       /** @description Unexpected error (details are only in the server logs) */
@@ -13113,6 +13071,316 @@ export interface operations {
         };
         content: {
           "*/*": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Unexpected error (details are only in the server logs) */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  metadata_3: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description The metadata */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AuthorizationServerMetadataResponse"];
+        };
+      };
+      /** @description Missing, invalid or expired credentials */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Missing permission, workspace or CSRF token */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Unexpected error (details are only in the server logs) */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  metadata_1: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description The metadata */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ProtectedResourceMetadataResponse"];
+        };
+      };
+      /** @description Missing, invalid or expired credentials */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Missing permission, workspace or CSRF token */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Unexpected error (details are only in the server logs) */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  openaiAppsChallenge_1: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description The token */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "text/plain": string;
+        };
+      };
+      /** @description Missing, invalid or expired credentials */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Missing permission, workspace or CSRF token */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description No token is configured */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "text/plain": string;
+        };
+      };
+      /** @description Unexpected error (details are only in the server logs) */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  authorize: {
+    parameters: {
+      query?: {
+        client_id?: string;
+        code_challenge?: string;
+        /** @description Must be S256 */
+        code_challenge_method?: string;
+        redirect_uri?: string;
+        /** @description The MCP server URL (RFC 8707) */
+        resource?: string;
+        /** @description Must be code */
+        response_type?: string;
+        /** @description Space-separated scopes (permission names) */
+        scope?: string;
+        state?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Redirect to the consent page or the client */
+      302: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Too many requests from this address */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Unexpected error (details are only in the server logs) */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  revoke: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: {
+      content: {
+        "application/x-www-form-urlencoded": {
+          client_id?: string;
+          token?: string;
+          token_type_hint?: string;
+        };
+      };
+    };
+    responses: {
+      /** @description Revoked or unknown */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description temporarily_unavailable (rate limited) */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "*/*": components["schemas"]["OAuthErrorResponse"];
+        };
+      };
+      /** @description Unexpected error (details are only in the server logs) */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  token: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: {
+      content: {
+        "application/x-www-form-urlencoded": {
+          client_id?: string;
+          code?: string;
+          code_verifier?: string;
+          grant_type?: string;
+          redirect_uri?: string;
+          refresh_token?: string;
+          resource?: string;
+          scope?: string;
+        };
+      };
+    };
+    responses: {
+      /** @description Tokens */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["TokenResponse"];
+        };
+      };
+      /** @description invalid_request, invalid_grant, unsupported_grant_type, invalid_scope or invalid_target */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["OAuthErrorResponse"];
+        };
+      };
+      /** @description invalid_client */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["OAuthErrorResponse"];
+        };
+      };
+      /** @description temporarily_unavailable (rate limited) */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["OAuthErrorResponse"];
         };
       };
       /** @description Unexpected error (details are only in the server logs) */

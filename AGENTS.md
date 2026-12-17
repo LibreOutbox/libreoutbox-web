@@ -120,6 +120,8 @@ Dependency direction is one way: `lib`/`components`/`hooks`/`config` → `featur
 - `LIBREOUTBOX_DOCS_URL` (optional) is the documentation site's base URL. Build documentation links
   with `docsUrl(DOCS_PAGES.…)` or `DocsLink` (`src/lib/docs.ts`, `src/components/docs-link.tsx`) and
   hide them when it returns null; never hard-code a documentation host.
+- `LIBREOUTBOX_MCP_URL` (optional) is the MCP server URL (the server's `LIBREOUTBOX_MCP_URL`); build it
+  with `mcpUrl(apiUrl, mcpUrl)` (`src/features/mcp/lib/redirect.ts`), which falls back to `<API URL>/mcp`.
 - Call the API with the typed helpers in `src/lib/api/openapi.ts` (`api.get("/api/v1/templates/{id}",
 { params: { id } })`); all HTTP goes through `src/lib/api/client.ts`. Never call `fetch` for the
   LibreOutbox API anywhere else.

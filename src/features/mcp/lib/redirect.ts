@@ -27,9 +27,12 @@ export function isExpectedRedirect(returned: string, expected: string): boolean 
   );
 }
 
-/** The MCP endpoint URL users paste into their assistant: `<public base URL>/mcp`. */
-export function mcpUrl(publicBaseUrl: string): string {
-  return `${publicBaseUrl.replace(/\/+$/, "")}/mcp`;
+/**
+ * The MCP server URL users paste into their assistant: the configured one when MCP has its own host,
+ * otherwise `<public base URL>/mcp`.
+ */
+export function mcpUrl(publicBaseUrl: string, configured?: string): string {
+  return configured ?? `${publicBaseUrl.replace(/\/+$/, "")}/mcp`;
 }
 
 export const CONSENT_ERRORS: Record<string, { title: string; description: string }> = {

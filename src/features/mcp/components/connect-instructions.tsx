@@ -12,7 +12,8 @@ import { CodeLine } from "./code-line";
 
 /** How to connect Claude, ChatGPT and other MCP clients. */
 export function ConnectInstructions() {
-  const url = mcpUrl(getClientRuntimeEnv().apiUrl);
+  const env = getClientRuntimeEnv();
+  const url = mcpUrl(env.apiUrl, env.mcpUrl);
 
   return (
     <Card>
