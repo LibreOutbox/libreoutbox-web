@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.2.2](https://github.com/LibreOutbox/libreoutbox-web/compare/v1.2.1...v1.2.2) (2026-12-19)
+
+
+### Dependencies and build
+
+* **deps:** bump @codemirror/view from 6.44.2 to 6.44.3 ([#41](https://github.com/LibreOutbox/libreoutbox-web/issues/41)) ([6dac8b6](https://github.com/LibreOutbox/libreoutbox-web/commit/6dac8b692c27d0ef3470986a462856bd659efb27))
+* **deps:** bump @xyflow/react from 13.0.3 to 13.1.0 ([#42](https://github.com/LibreOutbox/libreoutbox-web/issues/42)) ([312b2a7](https://github.com/LibreOutbox/libreoutbox-web/commit/312b2a771f08879df6f0d295ce0c4a1d629436bb))
+* **deps:** bump lucide-react from 1.89.0 to 1.90.0 ([#40](https://github.com/LibreOutbox/libreoutbox-web/issues/40)) ([cde35e6](https://github.com/LibreOutbox/libreoutbox-web/commit/cde35e614a9b22730c2186ee5a9f0b35364b2f17))
+
 ## [1.2.1](https://github.com/LibreOutbox/libreoutbox-web/compare/v1.2.0...v1.2.1) (2026-12-17)
 
 
