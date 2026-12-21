@@ -97,6 +97,10 @@ const CODES: Record<string, CodeInfo> = {
     title: "Unsubscribed",
     hint: "The contact unsubscribed from marketing email.",
   },
+  MESSAGE_EXPIRED: {
+    title: "Expired before sending",
+    hint: "The email was still queued when its deadline (expiresAt) passed, so it was cancelled before reaching the provider.",
+  },
 };
 
 /** Explains an `errorCode`; unknown codes keep the code itself as title. */

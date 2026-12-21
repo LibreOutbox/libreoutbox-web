@@ -6106,7 +6106,7 @@
           "Workspaces"
         ],
         "summary": "Update a workspace",
-        "description": "Changes the name, time zone, open and click tracking defaults (tracking) or email link templates (links); omitted fields are unchanged. Tracking changes apply to messages accepted afterwards. Link templates replace the URLs LibreOutbox puts into emails (body and List-Unsubscribe unsubscribe links, open pixel, click redirect) and shows for provider feedback webhooks; the endpoints themselves do not change, so the template's host must forward each request to the matching LibreOutbox endpoint. Within links, an omitted field is unchanged and null or an empty string resets the link to its default (linkDefaults). Invalid templates fail with VALIDATION_FAILED and field errors on links.<field> (codes LENGTH, INVALID, INSECURE_URL, PLACEHOLDER_MISSING, PLACEHOLDER_DUPLICATE, PLACEHOLDER_UNKNOWN, PLACEHOLDER_IN_HOST). LibreOutbox does not verify that the workspace owns a template's domain. Changes are audited (workspace.links_updated) and reach every node within 30 seconds; links already sent keep working.",
+        "description": "Changes the name, time zone, open and click tracking defaults (tracking) or email link templates (links); omitted fields are unchanged. Tracking changes apply to messages accepted afterwards. Link templates replace the URLs LibreOutbox puts into emails (body and List-Unsubscribe unsubscribe links, open pixel, click redirect) and shows for provider feedback webhooks; the endpoints themselves do not change, so the template's host must forward each request to the matching LibreOutbox endpoint, except unsubscribe links with a {contact.attributes.<key>}, which your application handles (it can forward {token} to POST /api/u/{token} when the link also carries it). Unsubscribe links may also include {message.id}, which only identifies the email. Within links, an omitted field is unchanged and null or an empty string resets the link to its default (linkDefaults). Invalid templates fail with VALIDATION_FAILED and field errors on links.<field> (codes LENGTH, INVALID, INSECURE_URL, PLACEHOLDER_MISSING, PLACEHOLDER_DUPLICATE, PLACEHOLDER_UNKNOWN, PLACEHOLDER_IN_HOST). LibreOutbox does not verify that the workspace owns a template's domain. Changes are audited (workspace.links_updated) and reach every node within 30 seconds; links already sent keep working.",
         "operationId": "update_1",
         "parameters": [
           {
@@ -7526,7 +7526,7 @@
           "Contacts"
         ],
         "summary": "Update a contact",
-        "description": "Partial update. Attributes are merged per top-level key and a key set to null removes it; an empty externalId removes the external id.",
+        "description": "Partial update. Attributes are merged per top-level key and a key set to null removes it; an empty externalId removes the external id. Withdrawing consent (subscribed: false) records a contact.unsubscribed event with source API for API keys and DASHBOARD for signed-in users.",
         "operationId": "update_7",
         "parameters": [
           {
@@ -12009,14 +12009,14 @@
       },
       "EmailLinksResponse": {
         "type": "object",
-        "description": "URL templates of the links LibreOutbox generates for this workspace. Null (or missing) means the default link (linkDefaults). The real endpoints do not change: a template points at a host the workspace controls, which forwards the request to the matching LibreOutbox endpoint. LibreOutbox does not verify that the workspace owns the template's domain.",
+        "description": "URL templates of the links LibreOutbox generates for this workspace. Null (or missing) means the default link (linkDefaults). The real endpoints do not change: a template points at a host the workspace controls, which forwards the request to the matching LibreOutbox endpoint, or handles an unsubscribe link with a contact attribute itself (forwarding {token} to POST /api/u/{token} when the link also carries it). Both unsubscribe links allow an optional {message.id} that identifies the email. LibreOutbox does not verify that the workspace owns the template's domain.",
         "properties": {
           "oneClickUnsubscribeUrl": {
             "type": [
               "string",
               "null"
             ],
-            "description": "List-Unsubscribe URL that mail clients POST to (RFC 8058); forward to POST /api/u/{token}; null for the default",
+            "description": "List-Unsubscribe URL that mail clients POST to (RFC 8058); forward {token} to POST /api/u/{token}, or handle a {contact.attributes.<key>} link in your app. Null for the default",
             "example": "https://links.example.com/one-click-unsubscribe?token={token}"
           },
           "unsubscribeUrl": {
@@ -12024,7 +12024,7 @@
               "string",
               "null"
             ],
-            "description": "Unsubscribe link of the email body ({{unsubscribeUrl}}); forward to GET and POST /api/u/{token}; null falls back to oneClickUnsubscribeUrl, then the default",
+            "description": "Unsubscribe link of the email body ({{unsubscribeUrl}}); forward {token} to GET and POST /api/u/{token}, or handle a {contact.attributes.<key>} link in your app. Null falls back to oneClickUnsubscribeUrl, then the default",
             "example": "https://links.example.com/unsubscribe?token={token}"
           },
           "openTrackingUrl": {
@@ -12867,6 +12867,7 @@
               "string",
               "null"
             ],
+            "description": "WAIT_FOR_EVENT: the event name to wait for (matching the run's correlation key when the run has one). The wait continues with received on an event arriving while it waits, or on the oldest matching event the run has not used yet that was stored since the step before the wait began and before the timeout: since the start of the previous step that is not a wait, since the previous wait resolved, or, for a wait right after the trigger, since the trigger event was stored (the run's start for manual and scheduled runs). So a wait after a SEND_EMAIL step only sees events stored since that step started; the trigger event and events used by earlier waits never count again.",
             "example": "plan.upgraded",
             "pattern": "[A-Za-z0-9_.:-]{1,100}"
           },
@@ -13949,6 +13950,11 @@
           "tracking": {
             "$ref": "#/components/schemas/TrackingOverrideRequest",
             "description": "Open and click tracking for this email; defaults to the workspace's tracking settings for the template's category"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Optional deadline (ISO-8601 instant) that must be in the future. An email still queued at or after it is cancelled with MESSAGE_EXPIRED before provider handoff, including between retries. A replay with the idempotency key of an accepted email returns it even after the deadline passed"
           }
         },
         "required": [
@@ -14099,6 +14105,14 @@
               "string",
               "null"
             ]
+          },
+          "expiresAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "Deadline for handing the message to a provider; a message still queued then is cancelled with MESSAGE_EXPIRED. Null without a deadline"
           },
           "attempts": {
             "type": "integer",
@@ -15144,11 +15158,11 @@
       },
       "UpdateEmailLinksRequest": {
         "type": "object",
-        "description": "Changed email link templates. Omitted fields are unchanged; null or an empty string resets a link to its default (linkDefaults). Each template is an absolute https URL (http only for loopback hosts or when the instance allows private networks) of at most 500 printable ASCII characters, without user information or fragment, with {token} exactly once in the path or query; clickTrackingUrl also needs {index} exactly once. No other {...} placeholders. Field error codes: LENGTH, INVALID, INSECURE_URL, PLACEHOLDER_MISSING, PLACEHOLDER_DUPLICATE, PLACEHOLDER_UNKNOWN, PLACEHOLDER_IN_HOST.",
+        "description": "Changed email link templates. Omitted fields are unchanged; null or an empty string resets a link to its default (linkDefaults). Each template is an absolute https URL (http only for loopback hosts or when the instance allows private networks) of at most 500 printable ASCII characters, without user information or fragment, with {token} exactly once in the path or query. Unsubscribe URLs may contain one {contact.attributes.<key>} (a top-level contact attribute) instead of or next to {token}, for an opt-out page of your own application; the value must be a nonblank string of at most 256 characters, also after URL encoding. Without a usable value, a marketing email fails (UNSUBSCRIBE_ATTRIBUTE_INVALID) and a transactional email is sent omitting any unresolved links. Both unsubscribe URLs also accept one {message.id} in the path or query. It is the message's UUID and only identifies the email; it never authorizes an opt-out. Click tracking also needs {index} exactly once. No other {...} placeholders. Field error codes: LENGTH, INVALID, INSECURE_URL, PLACEHOLDER_MISSING, PLACEHOLDER_DUPLICATE, PLACEHOLDER_UNKNOWN, PLACEHOLDER_IN_HOST.",
         "properties": {
           "oneClickUnsubscribeUrl": {
             "type": "string",
-            "description": "List-Unsubscribe one-click (POST) URL with {token}",
+            "description": "List-Unsubscribe one-click (POST) URL with {token}, one {contact.attributes.<key>} or both, optionally with {message.id}",
             "example": "https://links.example.com/one-click-unsubscribe?token={token}",
             "maxLength": 500,
             "minLength": 0
@@ -15169,7 +15183,7 @@
           },
           "unsubscribeUrl": {
             "type": "string",
-            "description": "Unsubscribe link of the email body ({{unsubscribeUrl}}) with {token}; unset, it uses oneClickUnsubscribeUrl when that is set",
+            "description": "Unsubscribe link of the email body ({{unsubscribeUrl}}) with {token}, one {contact.attributes.<key>} or both, optionally with {message.id}; unset, it uses oneClickUnsubscribeUrl when that is set",
             "example": "https://links.example.com/unsubscribe?token={token}",
             "maxLength": 500,
             "minLength": 0
@@ -16964,6 +16978,14 @@
               "string",
               "null"
             ]
+          },
+          "expiresAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "Deadline for handing the message to a provider; a message still queued then is cancelled with MESSAGE_EXPIRED. Null without a deadline"
           },
           "attempts": {
             "type": "integer",

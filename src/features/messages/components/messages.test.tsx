@@ -1,6 +1,7 @@
 import { fireEvent, screen, within } from "@testing-library/react";
 import { http, HttpResponse, type JsonBodyType } from "msw";
 
+import { formatDateTime } from "@/lib/format";
 import { apiErrorBody, apiUrl, cursorPage, page, setCsrfCookie } from "@/testing/api";
 import {
   buildCampaign,
@@ -459,6 +460,26 @@ describe("MessageDetail", () => {
     expect(screen.getByRole("link", { name: "Open the template" })).toHaveAttribute(
       "href",
       "/templates/t1",
+    );
+  });
+  it("given a message that expired in the queue, when viewing it, then its deadline and the cause are shown", async () => {
+    // GIVEN
+    const expiresAt = "2026-03-01T10:00:00Z";
+    server.use(
+      http.get(apiUrl("/api/v1/messages/m1"), () =>
+        HttpResponse.json(
+          buildMessage({ status: "CANCELLED", errorCode: "MESSAGE_EXPIRED", expiresAt }),
+        ),
+      ),
+    );
+
+    // WHEN
+    renderWithProviders(<MessageDetail id="m1" />);
+
+    // THEN
+    expect(await screen.findByText("Expired before sending")).toBeInTheDocument();
+    expect(screen.getByText("Expires").nextElementSibling).toHaveTextContent(
+      formatDateTime(expiresAt),
     );
   });
 });
