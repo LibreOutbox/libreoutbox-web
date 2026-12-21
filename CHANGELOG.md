@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.3.0](https://github.com/LibreOutbox/libreoutbox-web/compare/v1.2.2...v1.3.0) (2026-12-21)
+
+
+### Features
+
+* **workspaces:** support contact attributes in unsubscribe links ([#53](https://github.com/LibreOutbox/libreoutbox-web/issues/53)) ([7dec3e0](https://github.com/LibreOutbox/libreoutbox-web/commit/7dec3e0d6fb596924635b5c8f7b4854db16436b8))
+
+
+### Dependencies and build
+
+* **deps:** bump @dagrejs/dagre from 3.1.4 to 3.1.5 ([#51](https://github.com/LibreOutbox/libreoutbox-web/issues/51)) ([0724469](https://github.com/LibreOutbox/libreoutbox-web/commit/0724469fd4cf4bac6103b464c7515f5e0a9ed082))
+* **deps:** bump @hookform/resolvers from 7.0.13 to 7.0.16 ([#49](https://github.com/LibreOutbox/libreoutbox-web/issues/49)) ([3a96c5a](https://github.com/LibreOutbox/libreoutbox-web/commit/3a96c5abd90bb84a49cf62720c81d346b3634022))
+* **deps:** bump lucide-react from 1.90.0 to 1.91.0 ([#50](https://github.com/LibreOutbox/libreoutbox-web/issues/50)) ([8dc6a77](https://github.com/LibreOutbox/libreoutbox-web/commit/8dc6a77c3fed2326252ce961f170ace03a66f40e))
+
 ## [1.2.2](https://github.com/LibreOutbox/libreoutbox-web/compare/v1.2.1...v1.2.2) (2026-12-19)
 
 
