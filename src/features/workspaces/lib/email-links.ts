@@ -2,7 +2,10 @@ import type { EmailLinkDefaults, EmailLinks, EmailLinksUpdate } from "../api/wor
 
 /**
  * Email link templates of a workspace: URLs with `{token}` (and `{index}` for clicks) that
- * LibreOutbox puts into emails instead of its own endpoints. The checks mirror the server's
+ * LibreOutbox puts into emails instead of its own endpoints. Unsubscribe links may also (or instead)
+ * carry one `{contact.attributes.<key>}`, for an opt-out page of the workspace's own application.
+ * Both unsubscribe links may include one optional {message.id} that identifies the email.
+ * The checks mirror the server's
  * `EmailLinkTemplateValidator`; the server stays the authority (for example, it also accepts plain
  * http for any host when the instance allows private networks, which the dashboard cannot know).
  */
@@ -20,10 +23,25 @@ export type EmailLinkField = (typeof EMAIL_LINK_FIELDS)[number];
 export type EmailLinkValues = Record<EmailLinkField, string>;
 
 export const TOKEN_PLACEHOLDER = "{token}";
+export const MESSAGE_ID_PLACEHOLDER = "{message.id}";
 export const INDEX_PLACEHOLDER = "{index}";
 export const EMAIL_LINK_MAX_LENGTH = 500;
 
-/** The placeholders each link must contain exactly once. */
+/** A top-level contact attribute placeholder, allowed in unsubscribe links (the server's pattern). */
+const CONTACT_ATTRIBUTE = /\{contact\.attributes\.[A-Za-z0-9_-]{1,64}\}/g;
+export const ATTRIBUTE_PLACEHOLDER_EXAMPLE = "{contact.attributes.key}";
+
+/** Whether a link may carry a contact attribute placeholder (the two unsubscribe links). */
+export function isUnsubscribeField(field: EmailLinkField): boolean {
+  return field === "oneClickUnsubscribeUrl" || field === "unsubscribeUrl";
+}
+
+/** The first contact attribute placeholder of a template, such as `{contact.attributes.key}`. */
+export function unsubscribeAttribute(template: string): string | undefined {
+  return template.match(CONTACT_ATTRIBUTE)?.[0];
+}
+
+/** The placeholders each link needs (unsubscribe links: `{token}`, an attribute or both). */
 export const EMAIL_LINK_PLACEHOLDERS: Record<EmailLinkField, readonly string[]> = {
   oneClickUnsubscribeUrl: [TOKEN_PLACEHOLDER],
   unsubscribeUrl: [TOKEN_PLACEHOLDER],
@@ -34,6 +52,7 @@ export const EMAIL_LINK_PLACEHOLDERS: Record<EmailLinkField, readonly string[]> 
 
 /** What the sample link shows for each placeholder. */
 export const SAMPLE_TOKEN = "a1b2c3d4e5f6";
+export const SAMPLE_MESSAGE_ID = "0194f09c-42d0-77ba-90de-8b78ffbe1c52";
 export const SAMPLE_INDEX = "0";
 
 export const EMAIL_LINK_ERROR_CODES = [
@@ -75,20 +94,28 @@ function authorityEnd(template: string): number {
 }
 
 function checkPlaceholders(field: EmailLinkField, template: string): EmailLinkErrorCode | null {
-  const tokens = occurrences(template, TOKEN_PLACEHOLDER);
-  const indexes = occurrences(template, INDEX_PLACEHOLDER);
-  const rest = template.replaceAll(TOKEN_PLACEHOLDER, "").replaceAll(INDEX_PLACEHOLDER, "");
+  const unsubscribe = isUnsubscribeField(field);
+  const attributes = unsubscribe ? (template.match(CONTACT_ATTRIBUTE) ?? []).length : 0;
+  const messageIds = unsubscribe ? occurrences(template, MESSAGE_ID_PLACEHOLDER) : 0;
+  const withoutAttributes = unsubscribe
+    ? template.replaceAll(CONTACT_ATTRIBUTE, "a").replaceAll(MESSAGE_ID_PLACEHOLDER, "m")
+    : template;
+  const tokens = occurrences(withoutAttributes, TOKEN_PLACEHOLDER);
+  const indexes = occurrences(withoutAttributes, INDEX_PLACEHOLDER);
+  const rest = withoutAttributes
+    .replaceAll(TOKEN_PLACEHOLDER, "t")
+    .replaceAll(INDEX_PLACEHOLDER, "0");
   const indexed = isIndexed(field);
 
   if (rest.includes("{") || rest.includes("}") || (!indexed && indexes > 0)) {
     return "PLACEHOLDER_UNKNOWN";
   }
 
-  if (tokens === 0 || (indexed && indexes === 0)) {
+  if (tokens + attributes === 0 || (indexed && indexes === 0)) {
     return "PLACEHOLDER_MISSING";
   }
 
-  if (tokens > 1 || indexes > 1) {
+  if (tokens > 1 || indexes > 1 || attributes > 1 || messageIds > 1) {
     return "PLACEHOLDER_DUPLICATE";
   }
 
@@ -123,7 +150,11 @@ function checkUrl(template: string): EmailLinkErrorCode | null {
 
   try {
     url = new URL(
-      template.replaceAll(TOKEN_PLACEHOLDER, "t").replaceAll(INDEX_PLACEHOLDER, SAMPLE_INDEX),
+      template
+        .replaceAll(CONTACT_ATTRIBUTE, "a")
+        .replaceAll(TOKEN_PLACEHOLDER, "t")
+        .replaceAll(MESSAGE_ID_PLACEHOLDER, SAMPLE_MESSAGE_ID)
+        .replaceAll(INDEX_PLACEHOLDER, SAMPLE_INDEX),
     );
   } catch {
     return "INVALID";
@@ -153,8 +184,8 @@ function checkUrl(template: string): EmailLinkErrorCode | null {
 /**
  * The first problem of a (trimmed, non-empty) link template, with the server's error code, or null
  * when it is valid: at most 500 printable ASCII characters, the link's placeholders exactly once and
- * only in the path or query, an absolute https URL (http for loopback hosts) without user
- * information or fragment.
+ * only in the path or query (unsubscribe links: `{token}`, one contact attribute or both), an
+ * absolute https URL (http for loopback hosts) without user information or fragment.
  */
 export function checkEmailLinkTemplate(
   field: EmailLinkField,
@@ -181,7 +212,9 @@ export function emailLinkErrorMessage(field: EmailLinkField, code: string): stri
     return null;
   }
 
-  const placeholders = EMAIL_LINK_PLACEHOLDERS[field].join(" and ");
+  const placeholders = isUnsubscribeField(field)
+    ? `${TOKEN_PLACEHOLDER} and/or one ${ATTRIBUTE_PLACEHOLDER_EXAMPLE}`
+    : EMAIL_LINK_PLACEHOLDERS[field].join(" and ");
 
   switch (code) {
     case "LENGTH":
@@ -195,6 +228,9 @@ export function emailLinkErrorMessage(field: EmailLinkField, code: string): stri
     case "PLACEHOLDER_DUPLICATE":
       return "Use each placeholder only once.";
     case "PLACEHOLDER_UNKNOWN":
+      if (isUnsubscribeField(field)) {
+        return "Use {token}, one {contact.attributes.key} or both. Add {message.id} to identify the email.";
+      }
       return `Only ${placeholders} can be used as placeholders.`;
     case "PLACEHOLDER_IN_HOST":
       return "Put placeholders in the path or query, not in the host name.";
@@ -268,6 +304,70 @@ export function effectiveEmailLinkTemplate(
 /** An example link of a template, with a sample token and link index. */
 export function buildEmailLinkExample(template: string): string {
   return template
+    .replaceAll(CONTACT_ATTRIBUTE, "sample-key")
     .replaceAll(TOKEN_PLACEHOLDER, SAMPLE_TOKEN)
+    .replaceAll(MESSAGE_ID_PLACEHOLDER, SAMPLE_MESSAGE_ID)
     .replaceAll(INDEX_PLACEHOLDER, SAMPLE_INDEX);
+}
+
+/** Whether a placeholder chip shows as present, needed or optional. */
+export type EmailLinkPlaceholderState = "included" | "missing" | "optional";
+
+/**
+ * The placeholders to show for a template, with their state. Unsubscribe links need `{token}`, one
+ * contact attribute or both, so a placeholder is only missing when the template has neither.
+ */
+export function emailLinkPlaceholderStates(
+  field: EmailLinkField,
+  template: string,
+): { placeholder: string; state: EmailLinkPlaceholderState }[] {
+  if (!isUnsubscribeField(field)) {
+    return EMAIL_LINK_PLACEHOLDERS[field].map((placeholder) => ({
+      placeholder,
+      state: template.includes(placeholder) ? "included" : "missing",
+    }));
+  }
+
+  const attribute = unsubscribeAttribute(template);
+  const token = template.includes(TOKEN_PLACEHOLDER);
+  const none = !token && !attribute;
+
+  return [
+    { placeholder: TOKEN_PLACEHOLDER, state: token ? "included" : none ? "missing" : "optional" },
+    {
+      placeholder: attribute ?? ATTRIBUTE_PLACEHOLDER_EXAMPLE,
+      state: attribute ? "included" : none ? "missing" : "optional",
+    },
+  ];
+}
+
+/** The attribute key of a contact attribute placeholder (`{contact.attributes.key}` → `key`). */
+function attributeKey(placeholder: string): string {
+  return placeholder.slice("{contact.attributes.".length, -1);
+}
+
+/**
+ * The contact attributes that changed unsubscribe links newly read, compared with the saved links
+ * (a new attribute placeholder, or a different one). Contacts without such an attribute cannot get
+ * marketing email, so the dashboard asks before saving.
+ */
+export function introducedUnsubscribeAttributes(
+  saved: EmailLinkValues,
+  values: EmailLinkValues,
+): string[] {
+  const keys = new Set<string>();
+
+  for (const field of EMAIL_LINK_FIELDS) {
+    if (!isUnsubscribeField(field)) {
+      continue;
+    }
+
+    const next = unsubscribeAttribute(values[field].trim());
+
+    if (next && next !== unsubscribeAttribute(saved[field].trim())) {
+      keys.add(attributeKey(next));
+    }
+  }
+
+  return [...keys];
 }

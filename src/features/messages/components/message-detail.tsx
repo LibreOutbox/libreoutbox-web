@@ -167,6 +167,12 @@ export function MessageDetail({ id }: { id: string }) {
               ) : null}
               <dt className="text-muted-foreground">Created</dt>
               <dd>{formatDateTime(message.createdAt)}</dd>
+              {message.expiresAt ? (
+                <>
+                  <dt className="text-muted-foreground">Expires</dt>
+                  <dd>{formatDateTime(message.expiresAt)}</dd>
+                </>
+              ) : null}
               <dt className="text-muted-foreground">Sent</dt>
               <dd>{formatDateTime(message.sentAt)}</dd>
               <dt className="text-muted-foreground">Attempts</dt>

@@ -5,7 +5,9 @@ import {
   effectiveEmailLinkTemplate,
   emailLinkErrorMessage,
   emailLinkFieldOf,
+  emailLinkPlaceholderStates,
   fallbackEmailLinkTemplate,
+  introducedUnsubscribeAttributes,
   isLoopbackHost,
   toEmailLinkValues,
   type EmailLinkField,
@@ -31,7 +33,17 @@ const EMPTY: EmailLinkValues = {
 describe("checkEmailLinkTemplate", () => {
   it.each<[EmailLinkField, string]>([
     ["oneClickUnsubscribeUrl", "https://links.example.com/u/{token}"],
+    ["oneClickUnsubscribeUrl", "https://links.example.com/u/{contact.attributes.key-1}"],
+    ["unsubscribeUrl", "https://links.example.com/u?k={contact.attributes.key_2}"],
     ["unsubscribeUrl", "https://links.example.com/unsubscribe?token={token}"],
+    ["unsubscribeUrl", "https://example.org/u/{contact.attributes.key}?ref={message.id}"],
+    ["oneClickUnsubscribeUrl", "https://example.org/{message.id}/u/{token}"],
+    ["oneClickUnsubscribeUrl", "https://example.org/{message.id}/{contact.attributes.key}/{token}"],
+    [
+      "unsubscribeUrl",
+      "https://app.example.org/email/preferences/{contact.attributes.emailPreferencesToken}/unsubscribe?emailReference={token}",
+    ],
+    ["oneClickUnsubscribeUrl", "https://links.example.com/u/{token}?k={contact.attributes.key}"],
     ["openTrackingUrl", "https://links.example.com:8443/o/{token}.gif"],
     ["clickTrackingUrl", "https://links.example.com/c/{token}/{index}"],
     ["clickTrackingUrl", "https://links.example.com/c?i={index}&t={token}"],
@@ -54,6 +66,62 @@ describe("checkEmailLinkTemplate", () => {
     ["openTrackingUrl", "https://links.example.com/ö/{token}", "INVALID"],
     ["openTrackingUrl", "links.example.com/o/{token}", "INVALID"],
     ["openTrackingUrl", "/o/{token}", "INVALID"],
+    [
+      "unsubscribeUrl",
+      "https://example.com/{contact.attributes.key}/{contact.attributes.other}",
+      "PLACEHOLDER_DUPLICATE",
+    ],
+    [
+      "unsubscribeUrl",
+      "https://example.com/{contact.attributes.key}/{contact.attributes.key}",
+      "PLACEHOLDER_DUPLICATE",
+    ],
+    [
+      "unsubscribeUrl",
+      "https://example.com/{contact.attributes.key}/{token}/{token}",
+      "PLACEHOLDER_DUPLICATE",
+    ],
+    [
+      "unsubscribeUrl",
+      "https://example.com/{contact.attributes.key}?i={index}",
+      "PLACEHOLDER_UNKNOWN",
+    ],
+    ["unsubscribeUrl", "https://example.com/{contact.attributes.}", "PLACEHOLDER_UNKNOWN"],
+    [
+      "unsubscribeUrl",
+      `https://example.com/{contact.attributes.${"k".repeat(65)}}`,
+      "PLACEHOLDER_UNKNOWN",
+    ],
+    ["unsubscribeUrl", "https://example.com/{contact.attributes.key}#{token}", "INVALID"],
+    ["unsubscribeUrl", "https://example.com/u", "PLACEHOLDER_MISSING"],
+    ["unsubscribeUrl", "https://example.org/{message.id}", "PLACEHOLDER_MISSING"],
+    [
+      "oneClickUnsubscribeUrl",
+      "https://example.org/u/{token}/{message.id}/{message.id}",
+      "PLACEHOLDER_DUPLICATE",
+    ],
+    ["unsubscribeUrl", "https://{message.id}.example.org/u/{token}", "PLACEHOLDER_IN_HOST"],
+    ["unsubscribeUrl", "https://example.org/{tok{message.id}en}", "PLACEHOLDER_UNKNOWN"],
+    ["openTrackingUrl", "https://example.org/u/{token}/{message.id}", "PLACEHOLDER_UNKNOWN"],
+    ["clickTrackingUrl", "https://example.org/{token}/{index}/{message.id}", "PLACEHOLDER_UNKNOWN"],
+    ["providerFeedbackUrl", "https://example.org/u/{token}/{message.id}", "PLACEHOLDER_UNKNOWN"],
+    [
+      "clickTrackingUrl",
+      "https://example.com/x/{token}/{index}?k={contact.attributes.key}",
+      "PLACEHOLDER_UNKNOWN",
+    ],
+    [
+      "oneClickUnsubscribeUrl",
+      "https://{contact.attributes.key}.example.com/u",
+      "PLACEHOLDER_IN_HOST",
+    ],
+    [
+      "unsubscribeUrl",
+      "https://example.com/{contact.attributes.key.nested}",
+      "PLACEHOLDER_UNKNOWN",
+    ],
+    ["providerFeedbackUrl", "https://example.com/{contact.attributes.key}", "PLACEHOLDER_UNKNOWN"],
+    ["openTrackingUrl", "https://example.com/{contact.attributes.key}", "PLACEHOLDER_UNKNOWN"],
     ["openTrackingUrl", "https://user@links.example.com/o/{token}", "INVALID"],
     ["openTrackingUrl", "https://:pw@links.example.com/o/{token}", "INVALID"],
     ["openTrackingUrl", "https://links.example.com/o/{token}#top", "INVALID"],
@@ -124,8 +192,14 @@ describe("emailLinkErrorMessage", () => {
     ["openTrackingUrl", "PLACEHOLDER_MISSING", "Include {token}."],
     ["clickTrackingUrl", "PLACEHOLDER_MISSING", "Include {token} and {index}."],
     ["openTrackingUrl", "PLACEHOLDER_DUPLICATE", "Use each placeholder only once."],
+    ["unsubscribeUrl", "PLACEHOLDER_UNKNOWN", "{message.id}"],
     ["openTrackingUrl", "PLACEHOLDER_UNKNOWN", "Only {token} can be used"],
     ["clickTrackingUrl", "PLACEHOLDER_UNKNOWN", "Only {token} and {index} can be used"],
+    [
+      "unsubscribeUrl",
+      "PLACEHOLDER_MISSING",
+      "Include {token} and/or one {contact.attributes.key}.",
+    ],
     ["openTrackingUrl", "PLACEHOLDER_IN_HOST", "not in the host name"],
   ])("given the %s error %s, when describing it, then says %j", (field, code, expected) => {
     // WHEN
@@ -260,7 +334,15 @@ describe("buildEmailLinkExample", () => {
   it.each([
     ["https://l.example.com/o/{token}", "https://l.example.com/o/a1b2c3d4e5f6"],
     ["https://l.example.com/c?t={token}&i={index}", "https://l.example.com/c?t=a1b2c3d4e5f6&i=0"],
+    [
+      "https://example.org/u/{contact.attributes.key}?ref={message.id}",
+      "https://example.org/u/sample-key?ref=0194f09c-42d0-77ba-90de-8b78ffbe1c52",
+    ],
     ["https://l.example.com/static", "https://l.example.com/static"],
+    [
+      "https://l.example.com/p/{contact.attributes.key}?r={token}",
+      "https://l.example.com/p/sample-key?r=a1b2c3d4e5f6",
+    ],
   ])("given the template %j, when building the example, then it is %j", (template, expected) => {
     // WHEN
     const example = buildEmailLinkExample(template);
@@ -268,4 +350,109 @@ describe("buildEmailLinkExample", () => {
     // THEN
     expect(example).toBe(expected);
   });
+});
+
+describe("emailLinkPlaceholderStates", () => {
+  it.each<[EmailLinkField, string, [string, string][]]>([
+    [
+      "clickTrackingUrl",
+      "https://l.example.com/c/{token}",
+      [
+        ["{token}", "included"],
+        ["{index}", "missing"],
+      ],
+    ],
+    [
+      "unsubscribeUrl",
+      "https://l.example.com/u",
+      [
+        ["{token}", "missing"],
+        ["{contact.attributes.key}", "missing"],
+      ],
+    ],
+    [
+      "unsubscribeUrl",
+      "https://l.example.com/u/{token}",
+      [
+        ["{token}", "included"],
+        ["{contact.attributes.key}", "optional"],
+      ],
+    ],
+    [
+      "oneClickUnsubscribeUrl",
+      "https://l.example.com/u/{contact.attributes.prefs}",
+      [
+        ["{token}", "optional"],
+        ["{contact.attributes.prefs}", "included"],
+      ],
+    ],
+    [
+      "oneClickUnsubscribeUrl",
+      "https://l.example.com/u/{contact.attributes.prefs}?r={token}",
+      [
+        ["{token}", "included"],
+        ["{contact.attributes.prefs}", "included"],
+      ],
+    ],
+  ])(
+    "given the %s template %j, when listing placeholders, then they are %j",
+    (field, template, expected) => {
+      // WHEN
+      const states = emailLinkPlaceholderStates(field, template);
+
+      // THEN
+      expect(states.map(({ placeholder, state }) => [placeholder, state])).toEqual(expected);
+    },
+  );
+});
+
+describe("introducedUnsubscribeAttributes", () => {
+  it.each<[string, Partial<EmailLinkValues>, Partial<EmailLinkValues>, string[]]>([
+    ["no attribute", {}, { unsubscribeUrl: "https://l.example.com/u/{token}" }, []],
+    [
+      "a new attribute",
+      {},
+      { oneClickUnsubscribeUrl: " https://l.example.com/u/{contact.attributes.prefs} " },
+      ["prefs"],
+    ],
+    [
+      "a changed attribute",
+      { unsubscribeUrl: "https://l.example.com/u/{contact.attributes.old}" },
+      { unsubscribeUrl: "https://l.example.com/u/{contact.attributes.new}" },
+      ["new"],
+    ],
+    [
+      "the same attribute with a token added",
+      { unsubscribeUrl: "https://l.example.com/u/{contact.attributes.prefs}" },
+      { unsubscribeUrl: "https://l.example.com/u/{contact.attributes.prefs}?r={token}" },
+      [],
+    ],
+    [
+      "a removed attribute",
+      { unsubscribeUrl: "https://l.example.com/u/{contact.attributes.prefs}" },
+      { unsubscribeUrl: "" },
+      [],
+    ],
+    [
+      "the same new attribute in both links",
+      {},
+      {
+        oneClickUnsubscribeUrl: "https://l.example.com/1/{contact.attributes.prefs}",
+        unsubscribeUrl: "https://l.example.com/u/{contact.attributes.prefs}?r={token}",
+      },
+      ["prefs"],
+    ],
+  ])(
+    "given %s, when comparing, then the introduced attributes are %j",
+    (_case, saved, values, expected) => {
+      // WHEN
+      const attributes = introducedUnsubscribeAttributes(
+        { ...EMPTY, ...saved },
+        { ...EMPTY, ...values },
+      );
+
+      // THEN
+      expect(attributes).toEqual(expected);
+    },
+  );
 });

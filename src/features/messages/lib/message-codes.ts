@@ -97,6 +97,14 @@ const CODES: Record<string, CodeInfo> = {
     title: "Unsubscribed",
     hint: "The contact unsubscribed from marketing email.",
   },
+  UNSUBSCRIBE_ATTRIBUTE_INVALID: {
+    title: "The unsubscribe link could not be built",
+    hint: "The workspace's unsubscribe link uses a contact attribute that this contact lacks or that is not a usable text value. Set the attribute on the contact, then send again.",
+  },
+  MESSAGE_EXPIRED: {
+    title: "Expired before sending",
+    hint: "The email was still queued when its deadline (expiresAt) passed, so it was cancelled before reaching the provider.",
+  },
 };
 
 /** Explains an `errorCode`; unknown codes keep the code itself as title. */

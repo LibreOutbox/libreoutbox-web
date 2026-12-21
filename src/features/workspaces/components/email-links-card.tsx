@@ -2,9 +2,11 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { RotateCcw } from "lucide-react";
+import { useState } from "react";
 import { useForm, useWatch, type UseFormSetError } from "react-hook-form";
 import { toast } from "sonner";
 
+import { ConfirmDialog } from "@/components/confirm-dialog";
 import { DocsLink } from "@/components/docs-link";
 import { FormRootError } from "@/components/form/form-root-error";
 import { SubmitButton } from "@/components/form/submit-button";
@@ -23,6 +25,7 @@ import {
   emailLinkErrorMessage,
   emailLinkFieldOf,
   fallbackEmailLinkTemplate,
+  introducedUnsubscribeAttributes,
   toEmailLinkValues,
   type EmailLinkField as EmailLinkFieldName,
 } from "../lib/email-links";
@@ -35,12 +38,12 @@ const LINKS: Record<EmailLinkFieldName, { label: string; about: string }> = {
   oneClickUnsubscribeUrl: {
     label: "One-click unsubscribe",
     about:
-      "The List-Unsubscribe header URL that mail apps call (POST) when someone presses their unsubscribe button. Forward it to POST /api/u/{token}.",
+      "The List-Unsubscribe header URL that mail apps call (POST) when someone presses their unsubscribe button. With {token}, forward it to POST /api/u/{token}.",
   },
   unsubscribeUrl: {
     label: "Unsubscribe link",
     about:
-      "The link people click in the email body ({{unsubscribeUrl}}). When empty, it uses the one-click unsubscribe URL, then the default. Forward it to GET and POST /api/u/{token}.",
+      "The link people click in the email body ({{unsubscribeUrl}}). When empty, it uses the one-click unsubscribe URL, then the default. With {token}, forward it to GET and POST /api/u/{token}.",
   },
   openTrackingUrl: {
     label: "Open tracking",
@@ -57,6 +60,15 @@ const LINKS: Record<EmailLinkFieldName, { label: string; about: string }> = {
       "The webhook URL shown when you set up delivery feedback for a provider such as Brevo. Forward it to POST /api/v1/provider-feedback/{token}. Issue a new provider URL after changing it.",
   },
 };
+
+/** `the attribute "a"` or `the attributes "a" and "b"`, for the confirmation. */
+function attributeList(keys: string[]): string {
+  const quoted = keys.map((key) => `"${key}"`);
+
+  return quoted.length > 1
+    ? `the attributes ${quoted.slice(0, -1).join(", ")} and ${quoted.at(-1) ?? ""}`
+    : `the attribute ${quoted.join("")}`;
+}
 
 function toValues(workspace: Workspace): EmailLinksFormValues {
   return { links: toEmailLinkValues(workspace.links) };
@@ -80,6 +92,10 @@ export function EmailLinksCard({ workspace, onSaved }: EmailLinksCardProps) {
   const changes = changedEmailLinks(saved, links);
   const changed = Object.keys(changes).length > 0;
   const anyCustom = EMAIL_LINK_FIELDS.some((field) => links[field].trim() !== "");
+  const [confirming, setConfirming] = useState<{
+    values: EmailLinksFormValues;
+    attributes: string[];
+  } | null>(null);
 
   /** Shows the friendly message of a known link error code instead of the server's text. */
   const setFriendlyError: UseFormSetError<EmailLinksFormValues> = (name, error, options) => {
@@ -91,6 +107,19 @@ export function EmailLinksCard({ workspace, onSaved }: EmailLinksCardProps) {
 
   function reset(field: EmailLinkFieldName) {
     form.setValue(`links.${field}`, "", { shouldDirty: true, shouldValidate: true });
+  }
+
+  /** Asks first when an unsubscribe link starts reading a contact attribute. */
+  async function submit(values: EmailLinksFormValues) {
+    const attributes = introducedUnsubscribeAttributes(saved, values.links);
+
+    if (attributes.length > 0) {
+      setConfirming({ values, attributes });
+
+      return;
+    }
+
+    await save(values);
   }
 
   async function save(values: EmailLinksFormValues) {
@@ -112,9 +141,10 @@ export function EmailLinksCard({ workspace, onSaved }: EmailLinksCardProps) {
         <CardTitle className="flex items-center gap-1 text-base">
           Email links
           <InfoTip label="About email links">
-            The links still have to reach LibreOutbox: your domain, proxy or app must forward each
-            request unchanged (method, path, query, body and User-Agent) to the matching LibreOutbox
-            endpoint. LibreOutbox does not check that you own the domain.
+            Forward token links to the matching LibreOutbox endpoint. For unsubscribe links with a
+            contact attribute, your app handles the request and updates the contact&apos;s consent
+            in LibreOutbox; when the link also carries {"{token}"}, you can instead forward it to
+            POST /api/u/{"{token}"}. Use a domain you control.
           </InfoTip>
         </CardTitle>
         <CardDescription>
@@ -128,8 +158,16 @@ export function EmailLinksCard({ workspace, onSaved }: EmailLinksCardProps) {
         </CardDescription>
       </CardHeader>
       <CardContent>
-        <form noValidate onSubmit={form.handleSubmit(save)}>
+        <form noValidate onSubmit={form.handleSubmit(submit)}>
           <FieldGroup className="max-w-3xl gap-6">
+            <p className="text-sm text-muted-foreground">
+              If your app manages unsubscribes, add a contact attribute such as{" "}
+              <code className="break-all">{"{contact.attributes.preferenceKey}"}</code> to the
+              unsubscribe links, instead of or next to {"{token}"}. Use an opaque opt-out key. When
+              a contact has no usable value, marketing emails to it fail and transactional emails
+              omit any unresolved links. Add <code>{"{message.id}"}</code> to identify the email.
+              This UUID is visible to recipients. Never use it to authorize an unsubscribe.
+            </p>
             {EMAIL_LINK_FIELDS.map((field) => (
               <EmailLinkField
                 key={field}
@@ -169,6 +207,18 @@ export function EmailLinksCard({ workspace, onSaved }: EmailLinksCardProps) {
             )}
           </FieldGroup>
         </form>
+        <ConfirmDialog
+          open={confirming !== null}
+          onOpenChange={(open) => {
+            if (!open) {
+              setConfirming(null);
+            }
+          }}
+          title="Unsubscribe links will use a contact attribute"
+          description={`Subscribed contacts without ${attributeList(confirming?.attributes ?? [])} will not receive marketing email until it is set. Transactional emails to them are sent without the unsubscribe header and link.`}
+          confirmLabel="Save links"
+          onConfirm={() => (confirming ? save(confirming.values) : Promise.resolve())}
+        />
       </CardContent>
     </Card>
   );
