@@ -1,4 +1,4 @@
-import { screen } from "@testing-library/react";
+import { screen, within } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 
 import { apiErrorBody, apiUrl, setCsrfCookie } from "@/testing/api";
@@ -88,6 +88,99 @@ describe("EmailLinksCard", () => {
     expect(onSaved).toHaveBeenCalledWith(
       expect.objectContaining({ links: { openTrackingUrl: "https://links.acme.io/o/{token}" } }),
     );
+  });
+
+  it("given a new contact attribute in an unsubscribe link, when saving, then it warns before sending anything", async () => {
+    // GIVEN
+    const unsubscribeUrl =
+      "https://app.example.org/email/preferences/{contact.attributes.preferenceKey}/unsubscribe?emailReference={token}";
+    const bodies = capturePatches(() => buildWorkspace({ unsubscribeUrl }));
+    const { user } = await renderCard(buildWorkspace());
+    await user.click(screen.getByLabelText("Unsubscribe link"));
+    await user.paste(unsubscribeUrl);
+
+    // WHEN
+    await user.click(screen.getByRole("button", { name: "Save links" }));
+
+    // THEN
+    const dialog = await screen.findByRole("alertdialog");
+    expect(
+      within(dialog).getByText(
+        /without the attribute "preferenceKey" will not receive marketing email/,
+      ),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        "https://app.example.org/email/preferences/sample-key/unsubscribe?emailReference=a1b2c3d4e5f6",
+      ),
+    ).toBeInTheDocument();
+    expect(screen.queryByText("missing")).not.toBeInTheDocument();
+    expect(bodies).toEqual([]);
+  });
+
+  it("given the attribute warning, when confirming, then the template is saved and the dialog closes", async () => {
+    // GIVEN
+    const unsubscribeUrl = "https://app.example.org/u/{contact.attributes.preferenceKey}";
+    const bodies = capturePatches(() => buildWorkspace({ unsubscribeUrl }));
+    const { user, onSaved } = await renderCard(buildWorkspace());
+    await user.click(screen.getByLabelText("Unsubscribe link"));
+    await user.paste(unsubscribeUrl);
+    await user.click(screen.getByRole("button", { name: "Save links" }));
+    const dialog = await screen.findByRole("alertdialog");
+
+    // WHEN
+    await user.click(within(dialog).getByRole("button", { name: "Save links" }));
+
+    // THEN
+    await vi.waitFor(() => {
+      expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
+    });
+    expect(bodies).toEqual([{ links: { unsubscribeUrl } }]);
+    expect(onSaved).toHaveBeenCalledWith(expect.objectContaining({ links: { unsubscribeUrl } }));
+  });
+
+  it("given a new contact attribute in an unsubscribe link, when cancelling the warning, then nothing is saved", async () => {
+    // GIVEN
+    const bodies = capturePatches(() => buildWorkspace());
+    const { user } = await renderCard(buildWorkspace());
+    await user.click(screen.getByLabelText("One-click unsubscribe"));
+    await user.paste("https://app.example.org/u/{contact.attributes.preferenceKey}");
+    await user.click(screen.getByRole("button", { name: "Save links" }));
+    const dialog = await screen.findByRole("alertdialog");
+
+    // WHEN
+    await user.click(within(dialog).getByRole("button", { name: "Cancel" }));
+
+    // THEN
+    await vi.waitFor(() => {
+      expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
+    });
+    expect(bodies).toEqual([]);
+    expect(screen.getByLabelText("One-click unsubscribe")).toHaveValue(
+      "https://app.example.org/u/{contact.attributes.preferenceKey}",
+    );
+  });
+
+  it("given a saved contact attribute link, when changing another part of it, then it saves without asking", async () => {
+    // GIVEN
+    const saved = "https://app.example.org/u/{contact.attributes.preferenceKey}";
+    const next =
+      "https://app.example.org/u/{contact.attributes.preferenceKey}?r={token}&ref={message.id}";
+    const bodies = capturePatches(() => buildWorkspace({ unsubscribeUrl: next }));
+    const { user } = await renderCard(buildWorkspace({ unsubscribeUrl: saved }));
+    const input = screen.getByLabelText("Unsubscribe link");
+
+    // WHEN
+    await user.clear(input);
+    await user.click(input);
+    await user.paste(next);
+    await user.click(screen.getByRole("button", { name: "Save links" }));
+
+    // THEN
+    await vi.waitFor(() => {
+      expect(bodies).toEqual([{ links: { unsubscribeUrl: next } }]);
+    });
+    expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
   });
 
   it("given a custom one-click link, when the body unsubscribe link is empty, then it shows the one-click link as its fallback", async () => {
