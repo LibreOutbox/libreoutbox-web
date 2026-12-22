@@ -23,6 +23,7 @@ import { useListParams } from "@/hooks/use-list-params";
 import { formatDateTime, formatRelative } from "@/lib/format";
 
 import { useEvents, type TrackedEvent } from "../api/events";
+import { EventDetails } from "./event-details";
 import { TrackEventDialog } from "./track-event-dialog";
 
 const columns: DataTableColumn<TrackedEvent>[] = [
@@ -161,17 +162,7 @@ export function EventsPage() {
                 <SheetTitle className="font-mono">{selected.name}</SheetTitle>
                 <SheetDescription>{formatDateTime(selected.occurredAt)}</SheetDescription>
               </SheetHeader>
-              <div className="space-y-3 px-4 text-sm">
-                <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
-                  <dt className="text-muted-foreground">Event ID</dt>
-                  <dd className="font-mono text-xs break-all">{selected.eventId}</dd>
-                  <dt className="text-muted-foreground">Correlation</dt>
-                  <dd className="font-mono text-xs break-all">{selected.correlationKey ?? "—"}</dd>
-                </dl>
-                <pre className="overflow-auto rounded-md bg-muted p-3 text-xs">
-                  {JSON.stringify(selected.data, null, 2)}
-                </pre>
-              </div>
+              <EventDetails event={selected} />
             </>
           ) : null}
         </SheetContent>

@@ -679,7 +679,7 @@ export type paths = {
     head?: never;
     /**
      * Update a contact
-     * @description Partial update. Attributes are merged per top-level key and a key set to null removes it; an empty externalId removes the external id. Withdrawing consent (subscribed: false) records a contact.unsubscribed event with source API for API keys and DASHBOARD for signed-in users.
+     * @description Partial update. Attributes are merged per top-level key and a key set to null removes it; an empty externalId removes the external id. Withdrawing consent (subscribed: false) records a contact.unsubscribed event with source API for API keys and DASHBOARD for signed-in users. To record which message prompted it, use POST /api/v1/contacts/{id}/unsubscribe.
      */
     patch: operations["update_7"];
     trace?: never;
@@ -698,6 +698,26 @@ export type paths = {
     get: operations["activity"];
     put?: never;
     post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/contacts/{id}/unsubscribe": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Unsubscribe a contact
+     * @description For apps that handle unsubscribe links themselves: withdraws the contact's marketing consent. With a messageId, the message also gets an UNSUBSCRIBED event and its campaign counts it, once per message, and the contact.unsubscribed event names it. A message that is unknown or was sent to another contact is ignored; the contact is unsubscribed all the same. Repeating the call is harmless.
+     */
+    post: operations["unsubscribeContact"];
     delete?: never;
     options?: never;
     head?: never;
@@ -2030,7 +2050,7 @@ export type components = {
       id: string;
       /**
        * Format: uuid
-       * @description The message the entry relates to (message and message_event entries); link to GET /v1/messages/{id}/preview. Null for other entries
+       * @description The message the entry relates to (message and message_event entries, and contact.unsubscribed events with a known message); link to GET /v1/messages/{id}/preview. Null for other entries
        */
       messageId?: string | null;
       /** Format: date-time */
@@ -4328,6 +4348,14 @@ export type components = {
        * @enum {string}
        */
       type: "EVENT" | "MANUAL" | "SCHEDULE";
+    };
+    /** @description What prompted the contact to unsubscribe */
+    UnsubscribeContactRequest: {
+      /**
+       * Format: uuid
+       * @description The message that prompted it, such as the {message.id} of your unsubscribe link. Ignored unless it was sent to this contact
+       */
+      messageId?: string;
     };
     /** @description Partial update of an audience */
     UpdateAudienceRequest: {
@@ -7440,6 +7468,75 @@ export interface operations {
         };
       };
       /** @description Invalid cursor */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "*/*": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Missing, invalid or expired credentials */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Missing permission */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "*/*": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "*/*": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Unexpected error (details are only in the server logs) */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  unsubscribeContact: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: {
+      content: {
+        "application/json": components["schemas"]["UnsubscribeContactRequest"];
+      };
+    };
+    responses: {
+      /** @description The contact is unsubscribed */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Invalid request */
       400: {
         headers: {
           [name: string]: unknown;

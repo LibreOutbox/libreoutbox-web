@@ -4402,6 +4402,91 @@
         }
       }
     },
+    "/api/v1/contacts/{id}/unsubscribe": {
+      "post": {
+        "tags": [
+          "Contacts"
+        ],
+        "summary": "Unsubscribe a contact",
+        "description": "For apps that handle unsubscribe links themselves: withdraws the contact's marketing consent. With a messageId, the message also gets an UNSUBSCRIBED event and its campaign counts it, once per message, and the contact.unsubscribed event names it. A message that is unknown or was sent to another contact is ignored; the contact is unsubscribed all the same. Repeating the call is harmless.",
+        "operationId": "unsubscribeContact",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UnsubscribeContactRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "The contact is unsubscribed"
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid or expired credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing permission",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error (details are only in the server logs)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/campaigns": {
       "get": {
         "tags": [
@@ -7526,7 +7611,7 @@
           "Contacts"
         ],
         "summary": "Update a contact",
-        "description": "Partial update. Attributes are merged per top-level key and a key set to null removes it; an empty externalId removes the external id. Withdrawing consent (subscribed: false) records a contact.unsubscribed event with source API for API keys and DASHBOARD for signed-in users.",
+        "description": "Partial update. Attributes are merged per top-level key and a key set to null removes it; an empty externalId removes the external id. Withdrawing consent (subscribed: false) records a contact.unsubscribed event with source API for API keys and DASHBOARD for signed-in users. To record which message prompted it, use POST /api/v1/contacts/{id}/unsubscribe.",
         "operationId": "update_7",
         "parameters": [
           {
@@ -14455,6 +14540,17 @@
           "updatedAt"
         ]
       },
+      "UnsubscribeContactRequest": {
+        "type": "object",
+        "description": "What prompted the contact to unsubscribe",
+        "properties": {
+          "messageId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The message that prompted it, such as the {message.id} of your unsubscribe link. Ignored unless it was sent to this contact"
+          }
+        }
+      },
       "CampaignGuardrailsRequest": {
         "type": "object",
         "description": "Auto-pause thresholds; null fields keep the current or default value",
@@ -15167,20 +15263,6 @@
             "maxLength": 500,
             "minLength": 0
           },
-          "clickTrackingUrl": {
-            "type": "string",
-            "description": "Click redirect URL with {token} and {index}",
-            "example": "https://links.example.com/c/{token}/{index}",
-            "maxLength": 500,
-            "minLength": 0
-          },
-          "providerFeedbackUrl": {
-            "type": "string",
-            "description": "Provider delivery feedback webhook URL with {token}, shown when a webhook provider (Brevo) is set up or its URL rotated",
-            "example": "https://links.example.com/provider-feedback/{token}",
-            "maxLength": 500,
-            "minLength": 0
-          },
           "unsubscribeUrl": {
             "type": "string",
             "description": "Unsubscribe link of the email body ({{unsubscribeUrl}}) with {token}, one {contact.attributes.<key>} or both, optionally with {message.id}; unset, it uses oneClickUnsubscribeUrl when that is set",
@@ -15192,6 +15274,20 @@
             "type": "string",
             "description": "Open tracking pixel URL with {token}",
             "example": "https://links.example.com/o/{token}",
+            "maxLength": 500,
+            "minLength": 0
+          },
+          "clickTrackingUrl": {
+            "type": "string",
+            "description": "Click redirect URL with {token} and {index}",
+            "example": "https://links.example.com/c/{token}/{index}",
+            "maxLength": 500,
+            "minLength": 0
+          },
+          "providerFeedbackUrl": {
+            "type": "string",
+            "description": "Provider delivery feedback webhook URL with {token}, shown when a webhook provider (Brevo) is set up or its URL rotated",
+            "example": "https://links.example.com/provider-feedback/{token}",
             "maxLength": 500,
             "minLength": 0
           }
@@ -17320,7 +17416,7 @@
               "null"
             ],
             "format": "uuid",
-            "description": "The message the entry relates to (message and message_event entries); link to GET /v1/messages/{id}/preview. Null for other entries"
+            "description": "The message the entry relates to (message and message_event entries, and contact.unsubscribed events with a known message); link to GET /v1/messages/{id}/preview. Null for other entries"
           },
           "templateKey": {
             "type": [
