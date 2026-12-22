@@ -31,7 +31,7 @@ function describeDetails(details: ContactActivity["details"]): string | null {
         value !== undefined &&
         typeof value !== "object",
     )
-    .map(([key, value]) => `${key}: ${String(value as string | number | boolean)}`)
+    .map(([key, value]) => `${key}: ${String(value)}`)
     .join(" · ");
 
   return text || null;
