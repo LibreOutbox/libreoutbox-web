@@ -122,6 +122,43 @@ describe("EventsPage", () => {
     expect(within(sheet).getByText(/"total": 42/)).toBeInTheDocument();
   });
 
+  it.each([
+    { name: "contact.unsubscribed", linked: true },
+    { name: "order.completed", linked: false },
+  ])(
+    "given a $name event with a message ID, when opening it, then the email is linked: $linked",
+    async ({ name, linked }) => {
+      // GIVEN
+      server.use(
+        http.get(apiUrl("/api/v1/events"), () =>
+          HttpResponse.json(
+            page([
+              {
+                id: "e1",
+                eventId: "evt-1",
+                name,
+                contactId: "c1",
+                contactEmail: "ada@example.com",
+                data: { source: "API", messageId: "m1" },
+                occurredAt: "2026-11-28T10:00:00Z",
+                createdAt: "2026-11-28T10:00:00Z",
+              },
+            ]),
+          ),
+        ),
+      );
+      const { user } = renderWithProviders(<EventsPage />);
+
+      // WHEN
+      await user.click(await screen.findByText(name));
+
+      // THEN
+      const sheet = await screen.findByRole("dialog");
+      const link = within(sheet).queryByRole("link", { name: "View email" });
+      expect(link?.getAttribute("href") ?? null).toBe(linked ? "/messages/m1" : null);
+    },
+  );
+
   it("given the track dialog, when tracking an event by external ID, then the contract payload is posted", async () => {
     // GIVEN
     setCsrfCookie();
