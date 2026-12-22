@@ -1,6 +1,6 @@
 {
   "name": "libreoutbox-web",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "private": true,
   "description": "Open-source dashboard for LibreOutbox, the email automation platform.",
   "license": "AGPL-3.0-only",
