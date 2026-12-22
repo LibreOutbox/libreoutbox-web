@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.4.0](https://github.com/LibreOutbox/libreoutbox-web/compare/v1.3.0...v1.4.0) (2026-12-22)
+
+
+### Features
+
+* **events:** link events to the email they are about ([#60](https://github.com/LibreOutbox/libreoutbox-web/issues/60)) ([a12b55c](https://github.com/LibreOutbox/libreoutbox-web/commit/a12b55ca46cae2586638d713670c56bf0e2ade56))
+
+
+### Dependencies and build
+
+* **deps:** bump @hookform/resolvers from 7.0.16 to 7.0.20 ([#57](https://github.com/LibreOutbox/libreoutbox-web/issues/57)) ([3736015](https://github.com/LibreOutbox/libreoutbox-web/commit/3736015649254bf2a87a3d7feed5c2c68784e49e))
+* **deps:** bump geist from 1.9.2 to 1.10.0 ([#56](https://github.com/LibreOutbox/libreoutbox-web/issues/56)) ([0621fbb](https://github.com/LibreOutbox/libreoutbox-web/commit/0621fbbf177c0af2d610915f87ee9b7709139d33))
+* **deps:** bump lucide-react from 1.91.0 to 1.92.0 ([#58](https://github.com/LibreOutbox/libreoutbox-web/issues/58)) ([c3d21ab](https://github.com/LibreOutbox/libreoutbox-web/commit/c3d21abda07b47b74b2e54a3f416c57de05a3d5e))
+
 ## [1.3.0](https://github.com/LibreOutbox/libreoutbox-web/compare/v1.2.2...v1.3.0) (2026-12-21)
 
 
