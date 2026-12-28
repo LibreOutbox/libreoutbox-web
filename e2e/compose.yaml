@@ -102,7 +102,7 @@ services:
   # The browsers in this image must match @playwright/test in package.json (scripts/e2e.sh checks it):
   # update both together.
   playwright:
-    image: mcr.microsoft.com/playwright:v1.66.0-noble@sha256:34fd38488e4367bb217f88795119f8f07eb2822ee8684d7f24d3430945319bbe
+    image: mcr.microsoft.com/playwright:v1.66.1-noble@sha256:6e51ecafc37cbc4a35e851b5610767561f89e7f0de7d2e91032b74a24f854199
     network_mode: service:server
     working_dir: /app
     volumes:
