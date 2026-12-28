@@ -14,11 +14,18 @@ import { AppSidebar } from "./app-sidebar";
 import { NoWorkspaceScreen } from "./no-workspace-screen";
 import { SiteHeader } from "./site-header";
 
+type AppShellProps = {
+  children: ReactNode;
+  search?: ReactNode;
+  /** Installation-wide notice above the header, composed in by the route layout. */
+  notice?: ReactNode;
+};
+
 /**
  * Authenticated layout. Loads the session (a 401 redirects to the login page), keeps the selected
  * workspace valid and renders the sidebar shell.
  */
-export function AppShell({ children, search }: { children: ReactNode; search?: ReactNode }) {
+export function AppShell({ children, search, notice }: AppShellProps) {
   const { data: me, error, mutate } = useSession();
   const storedId = useWorkspaceId();
   const workspace = me ? resolveCurrentWorkspace(me.workspaces, storedId) : null;
@@ -53,6 +60,7 @@ export function AppShell({ children, search }: { children: ReactNode; search?: R
     <SidebarProvider>
       <AppSidebar me={me} workspace={workspace} />
       <SidebarInset>
+        {notice}
         <SiteHeader search={search} />
         {/* Full width: tables, canvases and editors use the whole screen; form pages cap their own
             form column at a readable width. */}

@@ -35,6 +35,7 @@ const ADMIN_PERMISSIONS = [
   "api-keys:manage",
   "members:manage",
   "audit:read",
+  "system:read",
 ] as const;
 
 const OWNER_PERMISSIONS = ["workspace:manage", "workspace:delete"] as const;
@@ -54,6 +55,7 @@ export const PERSON_ONLY_PERMISSIONS: readonly Permission[] = [
   "workspace:manage",
   "workspace:delete",
   "api-keys:manage",
+  "system:read",
 ];
 
 export const API_KEY_SCOPES: readonly Permission[] = PERMISSIONS.filter(

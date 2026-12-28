@@ -122,6 +122,10 @@ Dependency direction is one way: `lib`/`components`/`hooks`/`config` → `featur
   hide them when it returns null; never hard-code a documentation host.
 - `LIBREOUTBOX_MCP_URL` (optional) is the MCP server URL (the server's `LIBREOUTBOX_MCP_URL`); build it
   with `mcpUrl(apiUrl, mcpUrl)` (`src/features/mcp/lib/redirect.ts`), which falls back to `<API URL>/mcp`.
+- `LIBREOUTBOX_VERSIONS_ENABLED` (optional, default `true`): when `false`, the root layout leaves out the
+  version `<meta>` tag and every version feature disappears. Read the version with `getDashboardVersion()`
+  (`src/lib/dashboard-version.ts`); import `src/config/exposed-version.ts` (and so `package.json`) only
+  from server components, so the version never reaches a client bundle.
 - Call the API with the typed helpers in `src/lib/api/openapi.ts` (`api.get("/api/v1/templates/{id}",
 { params: { id } })`); all HTTP goes through `src/lib/api/client.ts`. Never call `fetch` for the
   LibreOutbox API anywhere else.
@@ -186,6 +190,10 @@ Dependency direction is one way: `lib`/`components`/`hooks`/`config` → `featur
   nullable, so the dashboard resets with `""`. The server trims templates; the body unsubscribe link
   falls back to the one-click link, then to `linkDefaults`. Provider feedback URLs are built by the
   server from the workspace's template: show them as returned, never build them in the browser.
+- `GET /api/v1/system/versions` (`system:read`, owners and admins) answers `enabled: false` without
+  components when the server's versions are turned off. It never knows the dashboard's version, so the
+  dashboard adds its own. Update notices cover minor, major and security updates (`minimumSecure`);
+  plain patches show only on the About page.
 - The OAuth consent page navigates only to a `redirectUri` with the same scheme, host, port and path as
   the authorization request's `redirectUri`. MCP clients identify themselves with client ID metadata
   documents only (no dynamic registration).
