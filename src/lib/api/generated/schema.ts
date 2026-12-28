@@ -1437,7 +1437,7 @@ export type paths = {
      * List published versions, newest first
      * @description Sortable by versionNumber (default, descending).
      */
-    get: operations["versions"];
+    get: operations["versions_1"];
     put?: never;
     post?: never;
     delete?: never;
@@ -1565,6 +1565,26 @@ export type paths = {
      * @description The address may receive email again and its contact is reactivated.
      */
     delete: operations["delete_9"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/system/versions": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get the component versions
+     * @description The running and the latest version of the server, the dashboard and the renderer, for signed-in owners and admins (system:read). The server version is that of the node that answers. Operators turn this off with LIBREOUTBOX_VERSIONS_ENABLED (enabled is then false) and only the check for new releases with LIBREOUTBOX_VERSIONS_UPDATE_CHECK.
+     */
+    get: operations["versions"];
+    put?: never;
+    post?: never;
+    delete?: never;
     options?: never;
     head?: never;
     patch?: never;
@@ -2437,6 +2457,27 @@ export type components = {
     ChangePasswordRequest: {
       currentPassword: string;
       newPassword: string;
+    };
+    /** @description The running and the latest version of a component */
+    ComponentVersionResponse: {
+      /** @enum {string} */
+      component: "SERVER" | "DASHBOARD" | "RENDERER";
+      /**
+       * @description The latest release, or null when unknown
+       * @example 2.5.0
+       */
+      latest?: string | null;
+      /** @description The oldest version without a known security issue: older ones should be updated soon. Null when none was published */
+      minimumSecure?: string | null;
+      /** @description Release notes of the latest release, or null when unknown */
+      releaseUrl?: string | null;
+      /**
+       * @description Versions that are running: several while renderer replicas differ, none when unknown. Always empty for the dashboard, which knows its own version
+       * @example [
+       *       "2.4.1"
+       *     ]
+       */
+      running: string[];
     };
     ConnectedClientResponse: {
       /**
@@ -4109,6 +4150,19 @@ export type components = {
       suppressedAt: string;
       /** Format: date-time */
       updatedAt: string;
+    };
+    /** @description The versions of the installation's components */
+    SystemVersionsResponse: {
+      components: components["schemas"]["ComponentVersionResponse"][];
+      /** @description Whether this installation reports versions; when false, there are no components */
+      enabled: boolean;
+      /** @description Whether the server looks for new releases */
+      updateCheckEnabled: boolean;
+      /**
+       * Format: date-time
+       * @description When the latest releases were last fetched, or null when they never were
+       */
+      updatesCheckedAt?: string | null;
     };
     /** @description The preview context of a template, shared within the workspace */
     TemplatePreviewContextResponse: {
@@ -10831,7 +10885,7 @@ export interface operations {
       };
     };
   };
-  versions: {
+  versions_1: {
     parameters: {
       query?: {
         /** @description Zero-based page index (0..N) */
@@ -11281,6 +11335,53 @@ export interface operations {
         };
         content: {
           "*/*": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Unexpected error (details are only in the server logs) */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  versions: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description The component versions */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "*/*": components["schemas"]["SystemVersionsResponse"];
+        };
+      };
+      /** @description Missing, invalid or expired credentials */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Missing permission, workspace or CSRF token */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
         };
       };
       /** @description Unexpected error (details are only in the server logs) */

@@ -6,6 +6,7 @@ import type { ReactNode } from "react";
 
 import { ConfigurationError } from "@/components/configuration-error";
 import { AppProviders } from "@/components/providers/app-providers";
+import { readExposedVersion } from "@/config/exposed-version";
 import {
   API_URL_META_NAME,
   DOCS_URL_META_NAME,
@@ -13,6 +14,7 @@ import {
   readServerRuntimeEnv,
   type RuntimeEnv,
 } from "@/config/runtime-env";
+import { VERSION_META_NAME } from "@/lib/dashboard-version";
 import { cn } from "@/lib/utils";
 
 import "./globals.css";
@@ -30,17 +32,27 @@ export const viewport: Viewport = {
   ],
 };
 
-function loadRuntimeEnv(): { env: RuntimeEnv | null; error: string | null } {
+type LoadedConfiguration = {
+  env: RuntimeEnv | null;
+  version: string | null;
+  error: string | null;
+};
+
+function loadConfiguration(): LoadedConfiguration {
   try {
-    return { env: readServerRuntimeEnv(), error: null };
+    return { env: readServerRuntimeEnv(), version: readExposedVersion(), error: null };
   } catch (error) {
-    return { env: null, error: error instanceof Error ? error.message : "Invalid configuration." };
+    return {
+      env: null,
+      version: null,
+      error: error instanceof Error ? error.message : "Invalid configuration.",
+    };
   }
 }
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
   const nonce = (await headers()).get("x-nonce") ?? undefined;
-  const { env, error } = loadRuntimeEnv();
+  const { env, version, error } = loadConfiguration();
 
   return (
     <html
@@ -53,6 +65,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         {env ? <meta name={API_URL_META_NAME} content={env.apiUrl} /> : null}
         {env?.docsUrl ? <meta name={DOCS_URL_META_NAME} content={env.docsUrl} /> : null}
         {env?.mcpUrl ? <meta name={MCP_URL_META_NAME} content={env.mcpUrl} /> : null}
+        {version ? <meta name={VERSION_META_NAME} content={version} /> : null}
         {env ? (
           <AppProviders nonce={nonce}>{children}</AppProviders>
         ) : (

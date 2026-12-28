@@ -3,6 +3,7 @@ import { http, HttpResponse } from "msw";
 
 import { getWorkspaceId } from "@/lib/api/workspace-store";
 import type { Role } from "@/lib/auth/permissions";
+import { VERSION_META_NAME } from "@/lib/dashboard-version";
 import { apiErrorBody, apiUrl, setCsrfCookie } from "@/testing/api";
 import { buildMe, OTHER_WORKSPACE_ID, WORKSPACE_ID } from "@/testing/fixtures";
 import { routerMock, setTestLocation } from "@/testing/next-navigation-mock";
@@ -143,6 +144,42 @@ describe("AppShell", () => {
     expect(getWorkspaceId()).toBe(OTHER_WORKSPACE_ID);
     expect(routerMock.push).toHaveBeenCalledWith("/");
   });
+
+  it.each<[Role, boolean]>([
+    ["OWNER", true],
+    ["EDITOR", false],
+  ])(
+    "given exposed versions and the role %s, when opening the account menu, then the About link is shown: %s",
+    async (role, shown) => {
+      // GIVEN
+      mockMe(role);
+      const meta = document.createElement("meta");
+      meta.name = VERSION_META_NAME;
+      meta.content = "1.4.1";
+      document.head.append(meta);
+      onTestFinished(() => {
+        meta.remove();
+      });
+      server.use(
+        http.get(apiUrl("/api/v1/system/versions"), () =>
+          HttpResponse.json({ enabled: true, updateCheckEnabled: false, components: [] }),
+        ),
+      );
+      const { user } = renderWithProviders(<AppShell notice="A notice">page content</AppShell>);
+      expect(await screen.findByText("A notice")).toBeInTheDocument();
+
+      // WHEN
+      await user.click(screen.getByRole("button", { name: "Account menu" }));
+      await screen.findByRole("menuitem", { name: "Sign out" });
+
+      // THEN
+      await vi.waitFor(() => {
+        expect(screen.queryAllByRole("menuitem", { name: "About LibreOutbox" })).toHaveLength(
+          shown ? 1 : 0,
+        );
+      });
+    },
+  );
 
   it("given the account menu, when signing out, then the session is ended and the login page is loaded", async () => {
     // GIVEN

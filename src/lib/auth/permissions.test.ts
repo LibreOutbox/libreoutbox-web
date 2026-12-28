@@ -15,6 +15,8 @@ describe("hasPermission", () => {
     ["EDITOR", "messages:send", true],
     ["EDITOR", "providers:manage", false],
     ["EDITOR", "audit:read", false],
+    ["EDITOR", "system:read", false],
+    ["ADMIN", "system:read", true],
     ["ADMIN", "members:manage", true],
     ["ADMIN", "api-keys:manage", true],
     ["ADMIN", "workspace:manage", false],
@@ -49,6 +51,7 @@ describe("API_KEY_SCOPES", () => {
     expect(excluded).toEqual([
       "api-keys:manage",
       "members:manage",
+      "system:read",
       "workspace:manage",
       "workspace:delete",
     ]);

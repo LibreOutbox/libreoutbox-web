@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronsUpDown, LogOut, UserRound } from "lucide-react";
+import { ChevronsUpDown, Info, LogOut, UserRound } from "lucide-react";
 import Link from "next/link";
 import { toast } from "sonner";
 
@@ -20,6 +20,7 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar";
 import { logout } from "@/features/auth/api/auth-mutations";
+import { useSystemVersions } from "@/features/system/api/versions";
 import type { Me } from "@/lib/auth/session-schema";
 
 function initials(name: string, email: string) {
@@ -34,6 +35,7 @@ function initials(name: string, email: string) {
 
 export function UserMenu({ user }: { user: Me["user"] }) {
   const { setOpenMobile } = useSidebar();
+  const { isAvailable: hasVersions } = useSystemVersions();
 
   async function signOut() {
     try {
@@ -80,6 +82,19 @@ export function UserMenu({ user }: { user: Me["user"] }) {
                 Account
               </Link>
             </DropdownMenuItem>
+            {hasVersions ? (
+              <DropdownMenuItem asChild>
+                <Link
+                  href="/about"
+                  onClick={() => {
+                    setOpenMobile(false);
+                  }}
+                >
+                  <Info aria-hidden />
+                  About LibreOutbox
+                </Link>
+              </DropdownMenuItem>
+            ) : null}
             <DropdownMenuSeparator />
             <DropdownMenuItem onSelect={() => void signOut()}>
               <LogOut aria-hidden />
