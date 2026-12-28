@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.5.0](https://github.com/LibreOutbox/libreoutbox-web/compare/v1.4.1...v1.5.0) (2026-12-28)
+
+
+### Features
+
+* **system:** show component versions and an update notice ([#79](https://github.com/LibreOutbox/libreoutbox-web/issues/79)) ([998e0c2](https://github.com/LibreOutbox/libreoutbox-web/commit/998e0c29926ff2735eb7ff4cbaec12f4117028a0))
+
 ## [1.4.1](https://github.com/LibreOutbox/libreoutbox-web/compare/v1.4.0...v1.4.1) (2026-12-28)
 
 
