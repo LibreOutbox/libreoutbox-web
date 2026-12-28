@@ -1,5 +1,22 @@
 # Changelog
 
+## [1.4.1](https://github.com/LibreOutbox/libreoutbox-web/compare/v1.4.0...v1.4.1) (2026-12-28)
+
+
+### Dependencies and build
+
+* **deps:** bump @hookform/resolvers from 7.0.20 to 7.0.22 ([#69](https://github.com/LibreOutbox/libreoutbox-web/issues/69)) ([823c065](https://github.com/LibreOutbox/libreoutbox-web/commit/823c0655ba32efff521a03a6071af5fa63befe5f))
+* **deps:** bump @hookform/resolvers from 7.0.22 to 7.0.24 ([#75](https://github.com/LibreOutbox/libreoutbox-web/issues/75)) ([4f1bbd2](https://github.com/LibreOutbox/libreoutbox-web/commit/4f1bbd2102b46a460e3c50505d5cc63ad71c7cbe))
+* **deps:** bump @tanstack/react-table from 9.3.1 to 9.3.3 ([#74](https://github.com/LibreOutbox/libreoutbox-web/issues/74)) ([a827862](https://github.com/LibreOutbox/libreoutbox-web/commit/a8278627d2a4a6b3b3bbf62c98756a9a86867753))
+* **deps:** bump @uiw/react-codemirror from 4.25.14 to 4.25.15 ([#76](https://github.com/LibreOutbox/libreoutbox-web/issues/76)) ([60090bc](https://github.com/LibreOutbox/libreoutbox-web/commit/60090bcdb10785429a678fc3d6119c4877302a3b))
+* **deps:** bump lucide-react from 1.92.0 to 1.93.0 ([#64](https://github.com/LibreOutbox/libreoutbox-web/issues/64)) ([d841ba4](https://github.com/LibreOutbox/libreoutbox-web/commit/d841ba47dbbb1818324eb5fc829e824a990b467f))
+* **deps:** bump lucide-react from 1.93.0 to 1.94.0 ([#70](https://github.com/LibreOutbox/libreoutbox-web/issues/70)) ([3f160c0](https://github.com/LibreOutbox/libreoutbox-web/commit/3f160c0f19daf5a59a9cc2313ce0e4888b1ee04d))
+* **deps:** bump next from 16.5.2 to 16.5.3 in the react-next group ([#66](https://github.com/LibreOutbox/libreoutbox-web/issues/66)) ([b33d8f1](https://github.com/LibreOutbox/libreoutbox-web/commit/b33d8f136626f069a2a841d7a1771b450ec29a2a))
+* **deps:** bump radix-ui from 1.8.4 to 1.9.0 ([#67](https://github.com/LibreOutbox/libreoutbox-web/issues/67)) ([62e680c](https://github.com/LibreOutbox/libreoutbox-web/commit/62e680c6248515e0f944d8f8cc4559b7d6ae931d))
+* **deps:** bump radix-ui from 1.9.0 to 1.9.1 ([#71](https://github.com/LibreOutbox/libreoutbox-web/issues/71)) ([3bd5182](https://github.com/LibreOutbox/libreoutbox-web/commit/3bd51823c7b1b27c71febd0a62ae7953ebbdaa1d))
+* **deps:** bump react-hook-form from 7.93.0 to 7.94.0 ([#78](https://github.com/LibreOutbox/libreoutbox-web/issues/78)) ([830e10b](https://github.com/LibreOutbox/libreoutbox-web/commit/830e10b47d0d59166dd38db942b3d04b0238a69f))
+* **deps:** bump the react-next group with 2 updates ([#62](https://github.com/LibreOutbox/libreoutbox-web/issues/62)) ([1bf139b](https://github.com/LibreOutbox/libreoutbox-web/commit/1bf139bc0e2576400f65942624b2b80c648b9036))
+
 ## [1.4.0](https://github.com/LibreOutbox/libreoutbox-web/compare/v1.3.0...v1.4.0) (2026-12-22)
 
 
