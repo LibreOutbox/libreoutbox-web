@@ -23,7 +23,12 @@ export const WEBHOOK_METHODS = ["POST", "PUT", "PATCH"] as const;
 export type WebhookMethod = (typeof WEBHOOK_METHODS)[number];
 
 export type Trigger =
-  | { type: "EVENT"; event: string }
+  | {
+      type: "EVENT";
+      event: string;
+      /** Only matching events start a run; missing starts one for every event. */
+      condition?: Predicate;
+    }
   | { type: "MANUAL" }
   | { type: "SCHEDULE"; cron: string; timezone: string; audienceId?: string | null };
 

@@ -96,7 +96,11 @@ export function PredicateGroupEditor({
       </div>
 
       {group.children.length === 0 && depth === 0 ? (
-        <p className="text-sm text-muted-foreground">No conditions: matches every contact.</p>
+        <p className="text-sm text-muted-foreground">
+          {roots.every((root) => root.scope === "contact")
+            ? "No conditions: matches every contact."
+            : "No conditions: always matches."}
+        </p>
       ) : null}
 
       {group.children.map((child, index) =>

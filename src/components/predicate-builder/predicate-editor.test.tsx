@@ -31,6 +31,24 @@ describe("PredicateEditor", () => {
     ]);
   });
 
+  it("given the subscribed field, when choosing it and then another field, then the value is a boolean only for it", async () => {
+    // GIVEN
+    const onChange = vi.fn();
+    const { user } = renderWithProviders(
+      <PredicateEditor defaultValue={{}} scopes={["contact"]} onChange={onChange} />,
+    );
+    await user.click(screen.getByRole("button", { name: "Add condition" }));
+
+    // WHEN
+    await user.selectOptions(screen.getByLabelText("Field"), "contact.subscribed");
+    const subscribed = lastCall(onChange);
+    await user.selectOptions(screen.getByLabelText("Field"), "contact.email");
+
+    // THEN
+    expect(subscribed).toEqual([{ path: "contact.subscribed", op: "eq", value: true }, true]);
+    expect(lastCall(onChange)).toEqual([{ path: "contact.email", op: "eq", value: "" }, true]);
+  });
+
   it("given an incomplete condition, when editing, then the issue is shown and reported as invalid", async () => {
     // GIVEN
     const onChange = vi.fn();

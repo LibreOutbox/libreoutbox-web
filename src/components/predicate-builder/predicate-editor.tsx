@@ -57,7 +57,7 @@ function parseJson(text: string): { ok: true; value: Predicate } | { ok: false; 
 
 /**
  * Visual all/any predicate builder with a JSON fallback. Used by audiences (contact fields only)
- * and sequence CONDITION steps (contact, event and run data).
+ * and sequences: CONDITION steps (contact, event and run data) and event triggers (contact and event).
  */
 export function PredicateEditor({ defaultValue, scopes, onChange }: PredicateEditorProps) {
   const roots = rootsForScopes(scopes);

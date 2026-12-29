@@ -45,8 +45,25 @@ export function PredicateConditionRow({
   function setRoot(rootId: string) {
     const next = roots.find((candidate) => candidate.id === rootId);
 
-    if (next) {
-      onChange({ ...condition, path: joinPath(next, next.needsKey ? key : "") });
+    if (!next) {
+      return;
+    }
+
+    const path = joinPath(next, next.needsKey ? key : "");
+
+    if (next.isBoolean) {
+      onChange({
+        ...condition,
+        path,
+        op: "eq",
+        valueMode: "literal",
+        valueType: "boolean",
+        value: "true",
+      });
+    } else if (selectedRoot?.isBoolean) {
+      onChange({ ...condition, path, valueType: "string", value: "" });
+    } else {
+      onChange({ ...condition, path });
     }
   }
 

@@ -1,4 +1,4 @@
-import { screen, within } from "@testing-library/react";
+import { fireEvent, screen, within } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 
 import { apiErrorBody, apiUrl, page, setCsrfCookie } from "@/testing/api";
@@ -252,6 +252,77 @@ describe("SequenceBuilder", () => {
 
     // THEN
     expect(await screen.findByText("No problems found in the builder.")).toBeInTheDocument();
+  });
+
+  it("given an event trigger, when adding a condition, then the draft is saved with it", async () => {
+    // GIVEN
+    const definition = {
+      ...contractExample(),
+      trigger: { type: "EVENT" as const, event: "user.signed_up" },
+    };
+    const { user, saved } = await renderBuilder(sequenceWith(definition));
+    fireEvent.click(screen.getByLabelText("Event trigger"));
+    const trigger = screen.getByRole("region", { name: "Edit trigger" });
+
+    expect(within(trigger).getByText("No conditions: always matches.")).toBeInTheDocument();
+
+    // WHEN
+    await user.click(within(trigger).getByRole("button", { name: "Add condition" }));
+    await user.selectOptions(within(trigger).getByLabelText("Field"), "contact.subscribed");
+    await user.click(screen.getByRole("button", { name: "Save draft" }));
+
+    // THEN
+    await vi.waitFor(() => {
+      expect(saved.body?.definition?.trigger).toEqual({
+        type: "EVENT",
+        event: "user.signed_up",
+        condition: { path: "contact.subscribed", op: "eq", value: true },
+      });
+    });
+  });
+
+  it("given an event trigger, when opening the condition help, then both outcomes are explained", async () => {
+    // GIVEN
+    const definition = {
+      ...contractExample(),
+      trigger: { type: "EVENT" as const, event: "user.signed_up" },
+    };
+    const { user } = await renderBuilder(sequenceWith(definition));
+    fireEvent.click(screen.getByLabelText("Event trigger"));
+
+    // WHEN
+    await user.click(screen.getByRole("button", { name: "What happens when it matches or not" }));
+
+    // THEN
+    const help = await screen.findByRole("tooltip");
+    expect(help).toHaveTextContent("Match: a run starts for the event's contact");
+    expect(help).toHaveTextContent("No match: no run starts");
+  });
+
+  it("given a trigger condition, when changing something else, then it is kept, and when removing it, then it is gone", async () => {
+    // GIVEN
+    const condition = { path: "contact.subscribed", op: "eq" as const, value: true };
+    const definition = {
+      ...contractExample(),
+      trigger: { type: "EVENT" as const, event: "user.signed_up", condition },
+    };
+    const { user, saved } = await renderBuilder(sequenceWith(definition));
+    await user.selectOptions(screen.getByLabelText("Re-entry"), "CONCURRENT");
+    await user.click(screen.getByRole("button", { name: "Save draft" }));
+    await vi.waitFor(() => {
+      expect(saved.body?.definition?.trigger).toEqual(definition.trigger);
+    });
+
+    // WHEN
+    fireEvent.click(screen.getByLabelText("Event trigger"));
+    const trigger = screen.getByRole("region", { name: "Edit trigger" });
+    await user.click(within(trigger).getByRole("button", { name: "Remove condition" }));
+    await user.click(screen.getByRole("button", { name: "Save draft" }));
+
+    // THEN
+    await vi.waitFor(() => {
+      expect(saved.body?.definition?.trigger).toEqual({ type: "EVENT", event: "user.signed_up" });
+    });
   });
 
   it("given the schedule trigger, when choosing a preset, then the cron is valid", async () => {
