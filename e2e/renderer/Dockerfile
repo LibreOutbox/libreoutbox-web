@@ -1,2 +1,2 @@
 # The LibreOutbox Renderer release the end-to-end suite runs against. Dependabot updates the pin.
-FROM ghcr.io/libreoutbox/libreoutbox-renderer:1.0.3@sha256:dfe083c0049990db31933283e93edf2c17bff2b09f8df16ec429411ac8b6ebe7
+FROM ghcr.io/libreoutbox/libreoutbox-renderer:1.1.0@sha256:50e3ee569de82dd01fa84b1a98d556fb996b261eee8be4b28b875f7e3efc4c17
