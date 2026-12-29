@@ -214,6 +214,11 @@ describe("validateDefinition", () => {
 
   it.each<[SequenceDefinition["trigger"], string]>([
     [{ type: "EVENT", event: "" }, "The trigger needs an event name."],
+    [{ type: "EVENT", event: "a", condition: {} }, "Add at least one condition."],
+    [
+      { type: "EVENT", event: "a", condition: { path: "run.data.x", op: "exists" } },
+      "Run data is not available here.",
+    ],
     [{ type: "SCHEDULE", cron: "0 9 * * *", timezone: "UTC" }, "Use 6 fields"],
     [
       { type: "SCHEDULE", cron: "0 0 9 * * *", timezone: "Nowhere/City" },
@@ -225,6 +230,26 @@ describe("validateDefinition", () => {
 
     // THEN
     expect(issues.map((problem) => problem.message).join("\n")).toContain(message);
+  });
+
+  it("given an event trigger with a valid condition, when validating, then it is accepted", () => {
+    // GIVEN
+    const trigger: SequenceDefinition["trigger"] = {
+      type: "EVENT",
+      event: "user.signed_up",
+      condition: {
+        all: [
+          { path: "contact.subscribed", op: "eq", value: true },
+          { path: "event.data.plan", op: "eq", value: "pro" },
+        ],
+      },
+    };
+
+    // WHEN
+    const issues = validateDefinition({ ...contractExample(), trigger });
+
+    // THEN
+    expect(hasErrors(issues)).toBe(false);
   });
 
   it("given an invalid max lifetime, reentry and key, when validating, then each is reported", () => {

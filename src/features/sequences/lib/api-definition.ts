@@ -26,7 +26,13 @@ function isPosition(value: unknown): value is Position {
 function toTrigger(trigger: ApiTrigger): Trigger {
   switch (trigger.type) {
     case "EVENT":
-      return { type: "EVENT", event: trigger.event ?? "" };
+      return trigger.condition
+        ? {
+            type: "EVENT",
+            event: trigger.event ?? "",
+            condition: toPredicate(trigger.condition),
+          }
+        : { type: "EVENT", event: trigger.event ?? "" };
     case "SCHEDULE":
       return {
         type: "SCHEDULE",
@@ -44,7 +50,7 @@ function webhookMethod(value: string | null | undefined): WebhookMethod {
 }
 
 /** The API types predicates loosely; the builder validates them before saving. */
-function toPredicate(value: ApiStep["condition"]): Predicate {
+function toPredicate(value: ApiStep["condition"] | ApiTrigger["condition"]): Predicate {
   return (value ?? {}) as Predicate;
 }
 

@@ -1,18 +1,26 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm, useWatch } from "react-hook-form";
+import { Controller, useForm, useWatch } from "react-hook-form";
 
 import { SelectField } from "@/components/form/select-field";
 import { TextField } from "@/components/form/text-field";
+import { PredicateEditor } from "@/components/predicate-builder/predicate-editor";
 import { Button } from "@/components/ui/button";
-import { FieldGroup } from "@/components/ui/field";
+import {
+  FieldDescription,
+  FieldError,
+  FieldGroup,
+  FieldLegend,
+  FieldSet,
+} from "@/components/ui/field";
 import { EVENT_NAME, sanitizeKey } from "@/lib/key-format";
 import { InfoTip } from "@/components/info-tip";
 import { NewTabLink } from "@/components/new-tab-link";
 import { useAudiences } from "@/features/audiences/api/audiences";
 import { useRefetchOnFocus } from "@/hooks/use-refetch-on-focus";
 import { CRON_PRESETS } from "@/lib/cron";
+import type { Predicate } from "@/lib/predicates/types";
 import { browserTimezone, timezoneOptions } from "@/lib/timezones";
 
 import type { Trigger } from "@/features/sequences/lib/definition";
@@ -32,13 +40,32 @@ function toValues(trigger: Trigger): TriggerValues {
     cron: trigger.type === "SCHEDULE" ? trigger.cron : "0 0 9 * * MON",
     timezone: trigger.type === "SCHEDULE" ? trigger.timezone : browserTimezone(),
     audienceId: trigger.type === "SCHEDULE" ? (trigger.audienceId ?? "") : "",
+    condition: trigger.type === "EVENT" ? (trigger.condition ?? {}) : {},
+    conditionValid: true,
   };
+}
+
+/**
+ * The trigger's condition: none when the editor is empty. Unparseable JSON (`null`) becomes an empty
+ * predicate, which validation reports, so a typing mistake never silently removes the condition.
+ */
+function toCondition(predicate: Predicate | null): Predicate | undefined {
+  if (predicate === null) {
+    return {};
+  }
+
+  return Object.keys(predicate).length > 0 ? predicate : undefined;
 }
 
 export function toTrigger(values: TriggerValues): Trigger {
   switch (values.type) {
-    case "EVENT":
-      return { type: "EVENT", event: values.event };
+    case "EVENT": {
+      const condition = toCondition(values.condition);
+
+      return condition
+        ? { type: "EVENT", event: values.event, condition }
+        : { type: "EVENT", event: values.event };
+    }
     case "MANUAL":
       return { type: "MANUAL" };
     case "SCHEDULE":
@@ -84,17 +111,43 @@ export function TriggerForm({
         options={TYPE_OPTIONS}
       />
       {type === "EVENT" ? (
-        <TextField
-          control={form.control}
-          name="event"
-          label="Event name"
-          placeholder="user.signed_up"
-          description="Starts a run each time it is tracked for a contact."
-          inputClassName="font-mono"
-          autoCapitalize="none"
-          spellCheck={false}
-          transform={(value) => sanitizeKey(value, EVENT_NAME)}
-        />
+        <>
+          <TextField
+            control={form.control}
+            name="event"
+            label="Event name"
+            placeholder="user.signed_up"
+            description="Starts a run each time it is tracked for a contact."
+            inputClassName="font-mono"
+            autoCapitalize="none"
+            spellCheck={false}
+            transform={(value) => sanitizeKey(value, EVENT_NAME)}
+          />
+          <FieldSet>
+            <FieldLegend variant="label">Only start when (optional)</FieldLegend>
+            <FieldDescription>
+              Conditions on the contact or the event’s data, checked once when the event is tracked.
+              Without any, every event can start a run. For example, use “Contact subscribed equals
+              true” for marketing emails.{" "}
+              <InfoTip term="triggerCondition" label="What happens when it matches or not" />
+            </FieldDescription>
+            <Controller
+              control={form.control}
+              name="condition"
+              render={({ field }) => (
+                <PredicateEditor
+                  defaultValue={field.value}
+                  scopes={["contact", "event"]}
+                  onChange={(predicate, valid) => {
+                    form.setValue("conditionValid", valid, { shouldValidate: true });
+                    field.onChange(predicate);
+                  }}
+                />
+              )}
+            />
+            <FieldError errors={[form.formState.errors.conditionValid]} />
+          </FieldSet>
+        </>
       ) : null}
       {type === "MANUAL" ? (
         <p className="flex items-center gap-1 text-sm text-muted-foreground">

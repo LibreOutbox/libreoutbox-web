@@ -166,6 +166,14 @@ describe("summaries", () => {
 
   it.each([
     [{ type: "EVENT" as const, event: "order.completed" }, "When order.completed is tracked"],
+    [
+      {
+        type: "EVENT" as const,
+        event: "order.completed",
+        condition: { path: "contact.subscribed", op: "eq" as const, value: true },
+      },
+      "When order.completed is tracked · contact.subscribed equals true",
+    ],
     [{ type: "EVENT" as const, event: "" }, "Choose an event"],
     [{ type: "MANUAL" as const }, "Started from the API or dashboard"],
     [

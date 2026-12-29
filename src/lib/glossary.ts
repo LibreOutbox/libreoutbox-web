@@ -88,6 +88,8 @@ export const GLOSSARY = {
   partialRevisions:
     "Every saved change is a new revision. Published templates keep the revision they pinned.",
   sequenceVersions: "Running contacts stay on the version they started with.",
+  triggerCondition:
+    "Match: a run starts for the event's contact, if re-entry allows it. No match: no run starts, but a later event can still start one. Once started, a run is not checked again.",
   manualTrigger: "Start runs from the runs page or with POST /api/v1/sequences/{id}/runs.",
   waitForEvent: "Matched for the same contact, and the correlation key if the run has one.",
   mcpClients:

@@ -4391,6 +4391,10 @@ export type components = {
     TriggerDefinition: {
       /** Format: uuid */
       audienceId?: string | null;
+      /** @description EVENT only: a predicate over contact.* and event.*, checked once when the event is recorded. No run starts when it does not match. Omit it to start a run for every event. */
+      condition?: {
+        [key: string]: unknown;
+      } | null;
       /** @example 0 0 9 * * MON */
       cron?: string | null;
       /** @example user.signed_up */

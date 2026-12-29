@@ -1,5 +1,6 @@
 import { validateCron } from "@/lib/cron";
 import { isValidDuration } from "@/lib/durations";
+import type { PathScope } from "@/lib/predicates/paths";
 import { STEP_KEY } from "@/lib/key-format";
 import { predicateToTree, UnsupportedPredicateError } from "@/lib/predicates/tree";
 import { validatePredicateTree } from "@/lib/predicates/validation";
@@ -41,9 +42,14 @@ function validateTrigger(definition: SequenceDefinition): ValidationIssue[] {
 
   switch (trigger.type) {
     case "EVENT":
-      return trigger.event.trim()
-        ? []
-        : [issue("trigger.event", "The trigger needs an event name.")];
+      return [
+        ...(trigger.event.trim()
+          ? []
+          : [issue("trigger.event", "The trigger needs an event name.")]),
+        ...(trigger.condition
+          ? validateCondition("trigger.condition", trigger.condition, ["contact", "event"])
+          : []),
+      ];
     case "MANUAL":
       return [];
     case "SCHEDULE": {
@@ -63,9 +69,12 @@ function validateTrigger(definition: SequenceDefinition): ValidationIssue[] {
   }
 }
 
-function validateCondition(key: string, condition: unknown): ValidationIssue[] {
-  const path = `steps.${key}.condition`;
-
+function validateCondition(
+  path: string,
+  condition: unknown,
+  scopes: readonly PathScope[],
+  key?: string,
+): ValidationIssue[] {
   try {
     const tree = predicateToTree(condition as never);
 
@@ -73,9 +82,7 @@ function validateCondition(key: string, condition: unknown): ValidationIssue[] {
       return [issue(path, "Add at least one condition.", key)];
     }
 
-    return validatePredicateTree(tree, ["contact", "event", "run"]).map((problem) =>
-      issue(path, problem.message, key),
-    );
+    return validatePredicateTree(tree, scopes).map((problem) => issue(path, problem.message, key));
   } catch (error) {
     return [
       issue(
@@ -123,7 +130,7 @@ function validateStepFields(key: string, step: Step): ValidationIssue[] {
       return issues;
     }
     case "CONDITION":
-      return validateCondition(key, step.condition);
+      return validateCondition(at("condition"), step.condition, ["contact", "event", "run"], key);
     case "WEBHOOK": {
       const issues: ValidationIssue[] = [];
 

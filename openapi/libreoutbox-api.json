@@ -13131,6 +13131,14 @@
               "null"
             ],
             "format": "uuid"
+          },
+          "condition": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "additionalProperties": {},
+            "description": "EVENT only: a predicate over contact.* and event.*, checked once when the event is recorded. No run starts when it does not match. Omit it to start a run for every event."
           }
         },
         "required": [

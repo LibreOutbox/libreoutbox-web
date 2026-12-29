@@ -59,7 +59,13 @@ export function summarizeStep(step: StepConfig): string {
 export function summarizeTrigger(trigger: Trigger): string {
   switch (trigger.type) {
     case "EVENT":
-      return trigger.event ? `When ${trigger.event} is tracked` : "Choose an event";
+      if (!trigger.event) {
+        return "Choose an event";
+      }
+
+      return trigger.condition
+        ? `When ${trigger.event} is tracked · ${describeCondition(trigger.condition)}`
+        : `When ${trigger.event} is tracked`;
     case "MANUAL":
       return "Started from the API or dashboard";
     case "SCHEDULE":

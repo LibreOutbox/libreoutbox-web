@@ -56,6 +56,8 @@ export const triggerSchema = z
     cron: z.string().trim(),
     timezone: z.string().trim(),
     audienceId: z.string(),
+    condition: z.custom<Predicate | null>(),
+    conditionValid: z.boolean(),
   })
   .superRefine((values, context) => {
     if (values.type === "EVENT") {
@@ -67,6 +69,14 @@ export const triggerSchema = z
 
       if (message) {
         context.addIssue({ code: "custom", path: ["event"], message });
+      }
+
+      if (!values.conditionValid) {
+        context.addIssue({
+          code: "custom",
+          path: ["conditionValid"],
+          message: "Fix the highlighted conditions.",
+        });
       }
     }
 
