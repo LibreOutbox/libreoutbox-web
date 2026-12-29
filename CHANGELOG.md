@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.6.0](https://github.com/LibreOutbox/libreoutbox-web/compare/v1.5.0...v1.6.0) (2026-12-29)
+
+
+### Features
+
+* **sequences:** edit the condition of event triggers ([#89](https://github.com/LibreOutbox/libreoutbox-web/issues/89)) ([b043c68](https://github.com/LibreOutbox/libreoutbox-web/commit/b043c6828f0ef9111444144c0819da7fb3873dcc))
+
+
+### Dependencies and build
+
+* **deps:** bump @hookform/resolvers from 7.0.24 to 7.0.25 ([#85](https://github.com/LibreOutbox/libreoutbox-web/issues/85)) ([4dac4f5](https://github.com/LibreOutbox/libreoutbox-web/commit/4dac4f533631bff3a19deddebe76ab61ae08dc94))
+* **deps:** bump @tanstack/react-table from 9.3.3 to 9.3.5 ([#84](https://github.com/LibreOutbox/libreoutbox-web/issues/84)) ([ddb2b4d](https://github.com/LibreOutbox/libreoutbox-web/commit/ddb2b4d2eea890409c0ca6a269c055d1ee58f693))
+* **deps:** bump lucide-react from 1.94.0 to 1.95.0 ([#87](https://github.com/LibreOutbox/libreoutbox-web/issues/87)) ([64f082c](https://github.com/LibreOutbox/libreoutbox-web/commit/64f082cb68b476bd271bbd465dc896281f3db701))
+
 ## [1.5.0](https://github.com/LibreOutbox/libreoutbox-web/compare/v1.4.1...v1.5.0) (2026-12-28)
 
 
