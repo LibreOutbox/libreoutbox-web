@@ -6,6 +6,8 @@ export type PathRoot = {
   path: string;
   needsKey: boolean;
   scope: "contact" | "event" | "run";
+  /** The path always holds true or false; text such as "true" would never match it. */
+  isBoolean?: boolean;
 };
 
 export const PATH_ROOTS: readonly PathRoot[] = [
@@ -22,6 +24,7 @@ export const PATH_ROOTS: readonly PathRoot[] = [
     path: "contact.subscribed",
     needsKey: false,
     scope: "contact",
+    isBoolean: true,
   },
   {
     id: "contact.attributes",
