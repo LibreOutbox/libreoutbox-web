@@ -13,6 +13,7 @@ export const DOCS_PAGES = {
   personaliseTemplates: "guides/personalise-emails/",
   awsSes: "concepts/providers/aws-ses/",
   brevo: "concepts/providers/brevo/",
+  resend: "concepts/providers/resend/",
   upgrades: "self-hosting/backups-and-upgrades/",
   publishPaths: "self-hosting/production/#how-to-publish-the-paths",
 } as const;

@@ -2,11 +2,13 @@ import { Cloud, Mail, Server, SquareTerminal } from "lucide-react";
 
 import { BrevoLogo } from "./brevo-logo";
 import { feedbackInstructions, providerMetadata } from "./provider-metadata";
+import { ResendLogo } from "./resend-logo";
 
 describe("providerMetadata", () => {
   it.each([
     ["AWS_SES", Cloud],
     ["BREVO", BrevoLogo],
+    ["RESEND", ResendLogo],
     ["SMTP", Server],
     ["CONSOLE", SquareTerminal],
     ["SOME_FUTURE_PROVIDER", Mail],
@@ -23,6 +25,7 @@ describe("providerMetadata", () => {
   it.each([
     ["BREVO", "Configure the Brevo webhook"],
     ["AWS_SES", "Connect Amazon SNS"],
+    ["RESEND", "Configure the Resend webhook"],
     ["UNKNOWN", "Configure the provider webhook"],
   ])(
     "given provider %s, when reading webhook instructions, then the title is %j",

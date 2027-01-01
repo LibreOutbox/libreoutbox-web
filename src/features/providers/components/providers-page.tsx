@@ -1,6 +1,7 @@
 "use client";
 
 import { Mailbox, Plus } from "lucide-react";
+import { useState } from "react";
 import { toast } from "sonner";
 
 import { EmptyState } from "@/components/empty-state";
@@ -53,6 +54,7 @@ export function ProvidersPage() {
   const { can } = usePermissions();
   const revalidate = useRevalidate();
   const manage = can("providers:manage");
+  const [creating, setCreating] = useState(false);
 
   async function run(provider: Provider, action: keyof typeof MESSAGES) {
     try {
@@ -65,15 +67,11 @@ export function ProvidersPage() {
     }
   }
 
-  const newButton = (
-    <ProviderFormDialog
-      trigger={
-        <Button>
-          <Plus data-icon="inline-start" aria-hidden />
-          New provider
-        </Button>
-      }
-    />
+  const newLabel = (
+    <>
+      <Plus data-icon="inline-start" aria-hidden />
+      New provider
+    </>
   );
 
   return (
@@ -82,7 +80,15 @@ export function ProvidersPage() {
         title="Providers"
         info={<InfoTip term="provider" label="About providers" />}
         description="The email providers this workspace sends through."
-        actions={manage ? newButton : null}
+        actions={
+          manage ? (
+            <ProviderFormDialog
+              open={creating}
+              onOpenChange={setCreating}
+              trigger={<Button>{newLabel}</Button>}
+            />
+          ) : null
+        }
       />
       {error && !data ? (
         <ErrorState error={error} onRetry={() => void mutate()} />
@@ -93,7 +99,18 @@ export function ProvidersPage() {
           icon={Mailbox}
           title="No providers yet"
           description="Connect an email provider to start sending."
-          action={manage ? newButton : undefined}
+          action={
+            // Opens the header's dialog: this button disappears with the first provider.
+            manage ? (
+              <Button
+                onClick={() => {
+                  setCreating(true);
+                }}
+              >
+                {newLabel}
+              </Button>
+            ) : undefined
+          }
         />
       ) : (
         <div className="grid gap-4 md:grid-cols-2 2xl:grid-cols-3">

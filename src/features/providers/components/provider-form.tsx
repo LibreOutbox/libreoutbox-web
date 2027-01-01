@@ -83,7 +83,7 @@ export function ProviderForm({ providerType, provider, onSubmit, onCancel }: Pro
           label="Rate limit (emails per second, optional)"
           info={<InfoTip term="providerRateLimit" label="About rate limits" />}
           inputMode="numeric"
-          placeholder="Server default"
+          placeholder="Default"
         />
         {providerType.engagementFeedback ? (
           <SelectField
@@ -121,6 +121,7 @@ export function ProviderForm({ providerType, provider, onSubmit, onCancel }: Pro
                   control={form.control}
                   setting={setting}
                   stored={Boolean(provider?.configuredSecrets.includes(setting.name))}
+                  options={providerMetadata(providerType.type).options?.[setting.name]}
                 />
               ))}
             </FieldGroup>

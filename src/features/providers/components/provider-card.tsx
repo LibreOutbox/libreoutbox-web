@@ -1,6 +1,7 @@
 "use client";
 
 import { Gauge, MousePointerClick, Pause, Pencil, Play, Star, Trash2 } from "lucide-react";
+import { useState } from "react";
 
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { InfoTip } from "@/components/info-tip";
@@ -48,6 +49,7 @@ export function ProviderCard({
   defaultTestRecipient,
   onAction,
 }: ProviderCardProps) {
+  const [editing, setEditing] = useState(false);
   const disabled = provider.status === "DISABLED";
 
   return (
@@ -120,6 +122,8 @@ export function ProviderCard({
             )}
             <ProviderFormDialog
               provider={provider}
+              open={editing}
+              onOpenChange={setEditing}
               trigger={
                 <Button variant="ghost" size="sm" aria-label={`Edit ${provider.name}`} title="Edit">
                   <Pencil aria-hidden />
