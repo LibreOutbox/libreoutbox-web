@@ -241,6 +241,61 @@ describe("ProvidersPage", () => {
     resetClientRuntimeEnvForTests();
   });
 
+  it.each([
+    ["page header", 0],
+    ["empty list", 1],
+  ])(
+    "given no providers, when the first one is created from the %s, then its webhook URL stays visible after the list updates",
+    async (_, button) => {
+      // GIVEN
+      const created = buildProvider({
+        type: "BREVO",
+        name: "First provider",
+        feedback: { supported: true, configured: true },
+      });
+      const items: unknown[] = [];
+      server.use(
+        http.get(apiUrl("/api/v1/providers"), () => HttpResponse.json(page(items))),
+        http.get(apiUrl("/api/v1/providers/types"), () => HttpResponse.json(buildProviderTypes())),
+        http.post(apiUrl("/api/v1/providers"), () => {
+          items.push(created);
+
+          return HttpResponse.json(
+            {
+              ...created,
+              feedback: {
+                ...created.feedback,
+                url: "https://api.example.com/api/v1/provider-feedback/tok",
+              },
+            },
+            { status: 201 },
+          );
+        }),
+      );
+      const { user } = renderWithProviders(<ProvidersPage />);
+      await screen.findByText("No providers yet");
+
+      // WHEN
+      await user.click(screen.getAllByRole("button", { name: "New provider" })[button]!);
+      await user.click(await screen.findByRole("radio", { name: /Brevo/ }));
+      await user.click(screen.getByRole("button", { name: "Continue" }));
+      await user.type(screen.getByLabelText("Name"), "First provider");
+      await user.type(screen.getByLabelText("From email"), "hello@example.com");
+      await user.type(screen.getByLabelText(/^API key/), "xkeysib-1");
+      await user.click(screen.getByRole("button", { name: "Create provider" }));
+
+      // THEN
+      expect(await screen.findByText("First provider")).toBeInTheDocument();
+      expect(await screen.findByTestId("feedback-url")).toHaveTextContent("provider-feedback/tok");
+
+      // WHEN
+      await user.click(screen.getByRole("button", { name: "Done" }));
+
+      // THEN
+      expect(screen.queryByTestId("feedback-url")).not.toBeInTheDocument();
+    },
+  );
+
   it("given Resend, when adding a provider, then both sending modes explain themselves, the safe one is preselected and the signing secret step follows", async () => {
     // GIVEN
     mockList([]);

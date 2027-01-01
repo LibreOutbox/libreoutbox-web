@@ -30,19 +30,32 @@ import { ProviderForm } from "./provider-form";
 import { FeedbackUrlPanel } from "./feedback-url-panel";
 import { ProviderTypePicker } from "./provider-type-picker";
 
-type ProviderFormDialogProps = { trigger: ReactNode; provider?: Provider };
+type ProviderFormDialogProps = {
+  trigger: ReactNode;
+  provider?: Provider;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+};
 
-/** Create (choose a provider type, then fill its settings) or edit a provider. */
-export function ProviderFormDialog({ trigger, provider }: ProviderFormDialogProps) {
+/**
+ * Create (choose a provider type, then fill its settings) or edit a provider. A new provider's
+ * webhook URL is shown once and lives only in this dialog's state, so render the dialog where the
+ * updated provider list does not unmount it.
+ */
+export function ProviderFormDialog({
+  trigger,
+  provider,
+  open,
+  onOpenChange,
+}: ProviderFormDialogProps) {
   const revalidate = useRevalidate();
-  const [open, setOpen] = useState(false);
   const [chosen, setChosen] = useState<string | null>(provider?.type ?? null);
   const [created, setCreated] = useState<{ type: string; url: string } | null>(null);
   const { data: providerTypes, error, mutate } = useProviderTypes();
   const providerType = providerTypes?.find((candidate) => candidate.type === chosen);
 
   function close() {
-    setOpen(false);
+    onOpenChange(false);
     setCreated(null);
     setChosen(provider?.type ?? null);
   }
@@ -73,7 +86,7 @@ export function ProviderFormDialog({ trigger, provider }: ProviderFormDialogProp
       open={open}
       onOpenChange={(next) => {
         if (next) {
-          setOpen(true);
+          onOpenChange(true);
         } else {
           close();
         }
