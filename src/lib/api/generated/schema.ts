@@ -2663,7 +2663,7 @@ export type components = {
       fromName?: string;
       /**
        * Format: int32
-       * @description Send rate limit of this provider; null uses the server default
+       * @description Send rate limit of this provider; null uses the default of its type or server
        */
       maxSendsPerSecond?: number;
       /** @example Main SMTP */
@@ -2684,7 +2684,7 @@ export type components = {
       };
       smtp?: components["schemas"]["SmtpSettingsRequest"];
       /**
-       * @description Who tracks opens and clicks (defaults to defaultTrackingSource of the type). PROVIDER is only allowed for types with engagementFeedback: LibreOutbox then adds no pixel, keeps links unchanged and records the opens and clicks the provider reports; tracking must be enabled in the provider account. With LIBREOUTBOX, opens and clicks the provider reports are ignored. SES applies both switches automatically. Brevo requires account-level configuration.
+       * @description Who tracks opens and clicks (defaults to defaultTrackingSource of the type). PROVIDER is only allowed for types with engagementFeedback: LibreOutbox then adds no pixel, keeps links unchanged and records the opens and clicks the provider reports; tracking must be enabled in the provider account. With LIBREOUTBOX, opens and clicks the provider reports are ignored. SES applies both switches automatically. Brevo and Resend require account-level configuration.
        * @enum {string}
        */
       trackingSource?: "LIBREOUTBOX" | "PROVIDER";
@@ -3597,7 +3597,7 @@ export type components = {
       lastTestSucceeded?: boolean | null;
       /**
        * Format: int32
-       * @description Send rate limit; null when the server default applies
+       * @description Send rate limit; null when the default of its type or server applies
        */
       maxSendsPerSecond?: number | null;
       name: string;
@@ -4484,7 +4484,7 @@ export type components = {
        */
       openTrackingUrl?: string;
       /**
-       * @description Provider delivery feedback webhook URL with {token}, shown when a webhook provider (Brevo) is set up or its URL rotated
+       * @description Provider delivery feedback webhook URL with {token}, shown when a webhook provider (such as Brevo or Resend) is set up or its URL rotated
        * @example https://links.example.com/provider-feedback/{token}
        */
       providerFeedbackUrl?: string;
@@ -4522,7 +4522,7 @@ export type components = {
       fromName?: string;
       /**
        * Format: int32
-       * @description Send rate limit; 0 returns to the server default
+       * @description Send rate limit; 0 returns to the default of its type or server
        */
       maxSendsPerSecond?: number;
       name?: string;

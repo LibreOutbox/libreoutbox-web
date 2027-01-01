@@ -241,6 +241,85 @@ describe("ProvidersPage", () => {
     resetClientRuntimeEnvForTests();
   });
 
+  it("given Resend, when adding a provider, then both sending modes explain themselves, the safe one is preselected and the signing secret step follows", async () => {
+    // GIVEN
+    mockList([]);
+    const [base] = buildProviderTypes();
+    if (!base) {
+      throw new Error("Missing provider fixture");
+    }
+    const resend: ProviderType = {
+      ...base,
+      type: "RESEND",
+      displayName: "Resend",
+      settings: [
+        {
+          name: "apiKey",
+          label: "API key",
+          required: true,
+          type: "STRING",
+          allowedValues: [],
+          secret: true,
+          maxLength: 512,
+        },
+        {
+          name: "sendingMode",
+          label: "Sending mode",
+          required: false,
+          type: "ENUM",
+          allowedValues: ["SINGLE", "BATCH"],
+          defaultValue: "SINGLE",
+          secret: false,
+          maxLength: 1024,
+        },
+      ],
+    };
+    let body: unknown;
+    server.use(
+      http.get(apiUrl("/api/v1/providers/types"), () => HttpResponse.json([resend])),
+      http.post(apiUrl("/api/v1/providers"), async ({ request }) => {
+        body = await request.json();
+        return HttpResponse.json(
+          buildProvider({
+            type: "RESEND",
+            feedback: {
+              supported: true,
+              configured: true,
+              url: "https://api.example.com/api/v1/provider-feedback/tok",
+            },
+          }),
+          { status: 201 },
+        );
+      }),
+    );
+    const { user } = renderWithProviders(<ProvidersPage />);
+
+    // WHEN
+    const [create] = await screen.findAllByRole("button", { name: "New provider" });
+    if (!create) {
+      throw new Error("Missing new provider button");
+    }
+    await user.click(create);
+    await user.click(await screen.findByRole("radio", { name: /Resend/ }));
+    await user.click(screen.getByRole("button", { name: "Continue" }));
+    const single = screen.getByRole("radio", { name: /One request per email/ });
+    const batch = screen.getByRole("radio", { name: /Up to 100 emails per request/ });
+    const preselected = single.getAttribute("aria-checked");
+    await user.click(batch);
+    await user.type(screen.getByLabelText("Name"), "Resend");
+    await user.type(screen.getByLabelText("From email"), "hello@example.org");
+    await user.type(screen.getByLabelText(/^API key/), "re_example");
+    await user.click(screen.getByRole("button", { name: "Create provider" }));
+
+    // THEN
+    expect(preselected).toBe("true");
+    expect(single).toHaveAccessibleDescription(/about 10 emails per second/);
+    expect(batch).toHaveAccessibleDescription(/be sent twice/);
+    expect(await screen.findByText("Configure the Resend webhook")).toBeVisible();
+    expect(screen.getByText(/paste it as the webhook signing secret/)).toBeVisible();
+    expect(body).toMatchObject({ type: "RESEND", settings: { sendingMode: "BATCH" } });
+  });
+
   it("given the SMTP type, when filling the form, then no tracking choice is offered", async () => {
     // GIVEN
     mockList([]);

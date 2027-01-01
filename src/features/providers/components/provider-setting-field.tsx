@@ -11,16 +11,25 @@ import { Switch } from "@/components/ui/switch";
 
 import type { ProviderSetting } from "../api/providers";
 import type { ProviderFormValues } from "../lib/provider-settings";
+import type { SettingOption } from "./provider-metadata";
+import { SettingOptions } from "./setting-options";
 
 type ProviderSettingFieldProps = {
   control: Control<ProviderFormValues>;
   setting: ProviderSetting;
   /** The secret is stored on the server (shown as "stored", never returned). */
   stored: boolean;
+  /** Explains each value of an ENUM setting; shown instead of the raw values. */
+  options?: readonly SettingOption[] | undefined;
 };
 
 /** Renders one provider setting from its descriptor; secret values are write-only. */
-export function ProviderSettingField({ control, setting, stored }: ProviderSettingFieldProps) {
+export function ProviderSettingField({
+  control,
+  setting,
+  stored,
+  options,
+}: ProviderSettingFieldProps) {
   const id = useId();
   const descriptionId = `${id}-description`;
 
@@ -49,6 +58,27 @@ export function ProviderSettingField({ control, setting, stored }: ProviderSetti
         }
 
         const value = typeof field.value === "string" ? field.value : "";
+
+        if (setting.type === "ENUM" && options) {
+          return (
+            <SettingOptions
+              label={setting.label}
+              // Only values the server accepts are offered, also when it is older or newer.
+              options={setting.allowedValues.map(
+                (allowed) =>
+                  options.find((option) => option.value === allowed) ?? {
+                    value: allowed,
+                    label: allowed,
+                    description: "",
+                  },
+              )}
+              value={value}
+              onChange={field.onChange}
+              error={fieldState.error}
+            />
+          );
+        }
+
         const describedBy = fieldState.error
           ? `${id}-error`
           : setting.description || setting.secret

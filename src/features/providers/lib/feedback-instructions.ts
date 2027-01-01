@@ -25,6 +25,19 @@ export const BREVO: FeedbackInstructions = {
   docsPage: DOCS_PAGES.brevo,
 };
 
+export const RESEND: FeedbackInstructions = {
+  title: "Configure the Resend webhook",
+  steps: [
+    "In Resend, open Webhooks and add a webhook with the URL below as its endpoint.",
+    "Select the events: email.delivered, email.delivery_delayed, email.bounced, email.complained, email.failed, email.suppressed, email.opened and email.clicked.",
+    "Create the webhook, then copy its signing secret (it starts with whsec_).",
+    "In LibreOutbox, edit this provider and paste it as the webhook signing secret.",
+    "Send a test and check that a delivered event appears on the message.",
+  ],
+  note: "Until the signing secret is saved, LibreOutbox rejects Resend's webhook calls. Resend retries them for about a day.",
+  docsPage: DOCS_PAGES.resend,
+};
+
 export const AWS_SES: FeedbackInstructions = {
   title: "Connect Amazon SNS",
   steps: [

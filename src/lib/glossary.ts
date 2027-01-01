@@ -30,7 +30,7 @@ export const GLOSSARY = {
   expectedRecipients:
     "Launching requires the current recipient count, so a changed audience never sends to people you did not review.",
   providerRateLimit:
-    "Maximum emails per second through this provider, shared by all workers. Leave empty to use the server default.",
+    "Maximum emails per second through this provider, shared by all workers. Leave empty to use the default of the provider type or server.",
   feedbackWebhook:
     "A secret URL the provider calls with deliveries, bounces, complaints, opens and clicks. Unless the provider signs its events, anyone with the URL can post events, so keep it private and rotate it if it leaks.",
   provider:
