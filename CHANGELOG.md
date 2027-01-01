@@ -1,5 +1,26 @@
 # Changelog
 
+## [1.7.0](https://github.com/LibreOutbox/libreoutbox-web/compare/v1.6.0...v1.7.0) (2027-01-01)
+
+
+### Features
+
+* **providers:** add the Resend provider ([#104](https://github.com/LibreOutbox/libreoutbox-web/issues/104)) ([aa07fbe](https://github.com/LibreOutbox/libreoutbox-web/commit/aa07fbe6732be2c1ecc9942a4156635e96f47810))
+
+
+### Dependencies and build
+
+* **deps:** bump @codemirror/view from 6.44.3 to 6.44.4 ([#93](https://github.com/LibreOutbox/libreoutbox-web/issues/93)) ([b9aa57b](https://github.com/LibreOutbox/libreoutbox-web/commit/b9aa57b126499c4218b500b0ac086e051edef1f7))
+* **deps:** bump @codemirror/view from 6.44.4 to 6.44.5 ([#102](https://github.com/LibreOutbox/libreoutbox-web/issues/102)) ([a5fe7a6](https://github.com/LibreOutbox/libreoutbox-web/commit/a5fe7a620408f39516a7edb2889864598a245216))
+* **deps:** bump @hookform/resolvers from 7.0.25 to 7.0.26 ([#92](https://github.com/LibreOutbox/libreoutbox-web/issues/92)) ([c6a63c7](https://github.com/LibreOutbox/libreoutbox-web/commit/c6a63c779ac7b5439353882f3e34444e351e7182))
+* **deps:** bump @hookform/resolvers from 7.0.26 to 7.0.27 ([#97](https://github.com/LibreOutbox/libreoutbox-web/issues/97)) ([9f5e771](https://github.com/LibreOutbox/libreoutbox-web/commit/9f5e7711a1a5045513356b1a09072932da729ab1))
+* **deps:** bump @hookform/resolvers from 7.0.27 to 7.0.29 ([#101](https://github.com/LibreOutbox/libreoutbox-web/issues/101)) ([6e44a33](https://github.com/LibreOutbox/libreoutbox-web/commit/6e44a33624c3435544353ce48754d8e72726caec))
+* **deps:** bump @tanstack/react-table from 9.3.5 to 9.3.7 ([#94](https://github.com/LibreOutbox/libreoutbox-web/issues/94)) ([361b89f](https://github.com/LibreOutbox/libreoutbox-web/commit/361b89f36c34a4c5ac01d262508c670783d2c187))
+* **deps:** bump @tanstack/react-table from 9.3.7 to 9.3.8 ([#103](https://github.com/LibreOutbox/libreoutbox-web/issues/103)) ([c7daf8f](https://github.com/LibreOutbox/libreoutbox-web/commit/c7daf8fc8a0591ad3437ee7329c9b016cecd0460))
+* **deps:** bump diff from 9.0.0 to 10.0.1 ([#99](https://github.com/LibreOutbox/libreoutbox-web/issues/99)) ([ec02d9c](https://github.com/LibreOutbox/libreoutbox-web/commit/ec02d9cb7dcf5b49ad5fc9446223878c9519bd36))
+* **deps:** bump js-yaml and @redocly/openapi-core ([#100](https://github.com/LibreOutbox/libreoutbox-web/issues/100)) ([62f32dc](https://github.com/LibreOutbox/libreoutbox-web/commit/62f32dc82dca198a4fd951a5d4b99290e18595c9))
+* **deps:** bump lucide-react from 1.95.0 to 1.96.0 ([#98](https://github.com/LibreOutbox/libreoutbox-web/issues/98)) ([04cf787](https://github.com/LibreOutbox/libreoutbox-web/commit/04cf7876d0f490c69f734c9e7f8940bb8d31402b))
+
 ## [1.6.0](https://github.com/LibreOutbox/libreoutbox-web/compare/v1.5.0...v1.6.0) (2026-12-29)
 
 
